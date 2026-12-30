@@ -1,0 +1,57 @@
+:root {
+  color-scheme: light;
+  --bg: #fff;
+  --ink: #14231c;
+  --sub: #55665d;
+  --line: #dfe9e4;
+  --green: #0b7a55;
+  --deep: #07573d;
+  --tint: #eaf5f0;
+  --tint-2: #cfe8dc;
+  --warn: #a34a07;
+  --warn-tint: #fff4e5;
+  --warn-bar: #e08a2b;
+  --bad: #b83227;
+  --bad-tint: #fdf0ee;
+  --radius: 16px;
+  --gutter: 16px;
+  --nav: 64px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; min-width: 0; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(64px + var(--safe-t)); }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.7 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic UI', system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, h4 { line-height: 1.4; font-weight: 700; text-wrap: balance; }
+p, li, dd { overflow-wrap: anywhere; line-break: strict; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+svg { flex: none; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+b, dd { font-variant-numeric: tabular-nums; }
+
+.app { max-width: 480px; margin: 0 auto; min-height: 100dvh; background: var(--bg); }
+@media (min-width: 520px) {
+  body { background: #f3f7f5; }
+  .app { box-shadow: 0 0 0 1px var(--line); }
+}
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  padding: calc(12px + var(--safe-t)) var(--gutter) calc(var(--nav) + 32px + var(--safe-b));
+}
+.screen.has-action { padding-bottom: calc(112px + var(--safe-b)); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

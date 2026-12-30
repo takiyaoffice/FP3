@@ -1,0 +1,75 @@
+import {
+  Calculator, ChartNoAxesColumn, CircleDot, ClipboardList, FileSearch, ListChecks, NotebookPen, RotateCcw, Shuffle, Sigma, SquareStack, Star,
+} from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { PageTitle } from '../components/Header'
+import { IconTile, Row, Section, Segment } from '../components/ui'
+import { useLearningRecord } from '../hooks/useLearningRecord'
+import { countQuestions, quizUrl, type QuizParams } from '../lib/quiz'
+import type { Track } from '../types/content'
+
+const menus: Record<Track, { title: string; detail: string; Icon: typeof Star; params: QuizParams }[]> = {
+  gakka: [
+    { title: '一問一答', detail: 'すべての問題を順番に', Icon: ListChecks, params: { track: 'gakka', title: '一問一答' } },
+    { title: '正誤問題', detail: '○か×で答える', Icon: CircleDot, params: { track: 'gakka', format: 'truefalse', title: '正誤問題' } },
+    { title: '選択問題', detail: '3つから1つを選ぶ', Icon: ClipboardList, params: { track: 'gakka', format: 'choice', title: '選択問題' } },
+  ],
+  jitsugi: [
+    { title: '計算問題', detail: '数値を入力して答える', Icon: Calculator, params: { track: 'jitsugi', kind: 'calc' } },
+    { title: '資料読み取り', detail: '表や資料から答えを導く', Icon: FileSearch, params: { track: 'jitsugi', kind: 'document' } },
+    { title: '実践形式', detail: '事例にそって判断する', Icon: NotebookPen, params: { track: 'jitsugi', kind: 'case' } },
+  ],
+}
+
+export function PracticeScreen() {
+  const [search, setSearch] = useSearchParams()
+  const track: Track = search.get('track') === 'jitsugi' ? 'jitsugi' : 'gakka'
+  const { record } = useLearningRecord()
+  const wrongIds = record.wrongQuestions.map((w) => w.questionId)
+
+  return (
+    <main className="screen">
+      <PageTitle title="問題演習" />
+      <Segment
+        label="試験の種類"
+        value={track}
+        onChange={(t) => setSearch({ track: t }, { replace: true })}
+        options={[['gakka', '学科'], ['jitsugi', '実技']]}
+      />
+      {track === 'jitsugi' && <p className="lead">日本FP協会「資産設計提案業務」に対応した問題です。</p>}
+
+      <Section title="問題を解く">
+        <div className="card list">
+          {menus[track].map((m) => (
+            <Row
+              key={m.title}
+              icon={<IconTile Icon={m.Icon} />}
+              title={m.title}
+              detail={m.detail}
+              end={<span className="count">{countQuestions(m.params)}問</span>}
+              to={quizUrl(m.params)}
+            />
+          ))}
+          {track === 'gakka' && (
+            <Row icon={<IconTile Icon={SquareStack} />} title="分野別演習" detail="6分野から選ぶ" to="/practice/fields" />
+          )}
+          <Row icon={<IconTile Icon={Shuffle} />} title="ランダム演習" detail="順番を入れ替えて出題" to={quizUrl({ track, random: true, title: 'ランダム演習' })} />
+        </div>
+      </Section>
+
+      <Section title="復習する">
+        <div className="card list">
+          <Row icon={<IconTile Icon={RotateCcw} />} title="間違えた問題" detail="サンプルの記録から出題" end={<span className="count">{wrongIds.length}問</span>} to={quizUrl({ ids: wrongIds, title: '間違えた問題' })} />
+          <Row icon={<IconTile Icon={Star} />} title="お気に入りの問題" detail="サンプルの記録から出題" end={<span className="count">{record.favoriteQuestionIds.length}問</span>} to={quizUrl({ ids: record.favoriteQuestionIds, title: 'お気に入り' })} />
+        </div>
+      </Section>
+
+      <Section title="試験対策">
+        <div className="card list">
+          <Row icon={<IconTile Icon={ChartNoAxesColumn} />} title="模擬試験" detail="試験形式と合格基準を確認" to="/practice/mock" />
+          <Row icon={<IconTile Icon={Sigma} />} title="重要公式一覧" detail="公式の意味と使い方" />
+        </div>
+      </Section>
+    </main>
+  )
+}

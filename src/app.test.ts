@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest'
+import { fields, findLesson, findQuestion, findTerm, lessons, questions, regulationKeysOf, terms } from './content'
+import { addDays, daysBetween, weekOf } from './lib/date'
+import { buildQuiz, countQuestions, isCorrect, parseNumber, quizUrl, termQuiz } from './lib/quiz'
+import { fieldStat, streak, weekMinutes } from './lib/stats'
+import { kanaRow, searchTerms } from './lib/terms'
+import { createSampleRecord } from './sample/learningRecord'
+
+const params = (url: string) => new URLSearchParams(url.split('?')[1])
+
+describe('コンテンツの整合性', () => {
+  it('IDが重複しない', () => {
+    for (const list of [lessons, questions, terms]) expect(new Set(list.map((x) => x.id)).size).toBe(list.length)
+  })
+  it('参照先がすべて存在する', () => {
+    for (const f of fields) for (const u of f.units) if (u.lessonId) expect(findLesson(u.lessonId)?.fieldId).toBe(f.id)
+    for (const l of lessons) {
+      l.termIds.forEach((id) => expect(findTerm(id), id).toBeDefined())
+      l.relatedLessonIds.forEach((id) => expect(findLesson(id), id).toBeDefined())
+      l.checkQuestionIds.forEach((id) => expect(findQuestion(id), id).toBeDefined())
+    }
+    for (const q of questions) q.termIds.forEach((id) => expect(findTerm(id), id).toBeDefined())
+  })
+  it('択一問題は、正解以外のすべての選択肢に解説がある', () => {
+    for (const q of questions)
+      if (q.format === 'choice') q.choices.forEach((c, i) => expect(Boolean(c.note), `${q.id}-${i}`).toBe(i !== q.answerIndex))
+  })
+  it('制度データの埋め込みが残っていない', () => {
+    expect(JSON.stringify([lessons, questions, terms])).not.toContain('{{')
+    expect(regulationKeysOf('j-inherit-1')).toEqual(['inheritance.base', 'inheritance.perHeir'])
+  })
+  it('制度の金額が本文に直接書かれず、計算値が正しい', () => {
+    const q = findQuestion('j-inherit-1')!
+    expect(q.format === 'choice' && q.choices.map((c) => c.text)).toEqual(['4,200万円', '4,800万円', '5,400万円'])
+  })
+  it('サンプル記録の参照先が存在する', () => {
+    const r = createSampleRecord('2026-12-30')
+    ;[...r.wrongQuestions, ...r.reviewHistory].forEach((w) => expect(findQuestion(w.questionId)).toBeDefined())
+    r.favoriteTermIds.forEach((id) => expect(findTerm(id)).toBeDefined())
+  })
+})
+
+describe('問題演習', () => {
+  it('数値入力は全角・カンマを受け付け、数値以外を拒否する', () => {
+    expect(parseNumber('８，８０７，６００')).toBe(8807600)
+    expect(parseNumber(' 3.5 ')).toBe(3.5)
+    expect(parseNumber('')).toBeNull()
+    expect(parseNumber('12円')).toBeNull()
+  })
+  it('正誤を判定する', () => {
+    expect(isCorrect(findQuestion('g-risk-1')!, false)).toBe(true)
+    expect(isCorrect(findQuestion('g-tax-2')!, 1)).toBe(false)
+    expect(isCorrect(findQuestion('j-life-2')!, '8,807,600')).toBe(true)
+  })
+  it('URLの条件どおりに出題し、学科と実技が混ざらない', () => {
+    expect(buildQuiz(params(quizUrl({ track: 'gakka' }))).questions.every((q) => q.track === 'gakka')).toBe(true)
+    expect(buildQuiz(params(quizUrl({ ids: ['g-tax-2', 'g-life-1'] }))).questions.map((q) => q.id)).toEqual(['g-tax-2', 'g-life-1'])
+    expect(countQuestions({ track: 'gakka', field: 'tax' })).toBe(2)
+  })
+  it('用語クイズの正解が選択肢と一致する', () => {
+    for (const q of termQuiz(terms, terms.length))
+      if (q.format === 'choice') expect(q.choices[q.answerIndex].text).toBe(findTerm(q.termIds[0])!.name)
+  })
+})
+
+describe('学習記録の集計', () => {
+  const day = (date: string, minutes = 10) => ({ date, minutes })
+  it('連続学習日数は、今日が未学習でも昨日までを数える', () => {
+    const t = '2027-01-02'
+    expect(streak([day(t), day('2027-01-01'), day('2026-12-31'), day('2026-12-29')], t)).toBe(3)
+    expect(streak([day('2027-01-01'), day('2026-12-31')], t)).toBe(2)
+    expect(streak([day('2026-12-31')], t)).toBe(0)
+  })
+  it('月曜始まりの週で集計する', () => {
+    expect(weekOf('2026-12-30')[0]).toBe('2026-12-28')
+    expect(weekMinutes([day('2026-12-27'), day('2026-12-28')], '2026-12-30')).toBe(10)
+  })
+  it('回答が少ない分野は苦手と判定しない', () => {
+    expect(fieldStat({ answered: 5, correct: 0 }).weak).toBe(false)
+    expect(fieldStat({ answered: 20, correct: 10 }).weak).toBe(true)
+    expect(fieldStat({ answered: 0, correct: 0 }).rate).toBeNull()
+  })
+  it('日付計算が月と年をまたぐ', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
+    expect(daysBetween('2026-12-30', '2027-02-14')).toBe(46)
+  })
+})
+
+describe('用語検索', () => {
+  it('濁点つきの読みも正しい行に入る', () => {
+    expect(kanaRow('がんり')).toBe('か')
+    expect(kanaRow('ぴーいーあーる')).toBe('は')
+    terms.forEach((t) => expect(kanaRow(t.reading), t.name).not.toBe('他'))
+  })
+  it('カタカナ・大文字小文字を区別しない', () => {
+    expect(searchTerms(terms, 'ケンペイ').map((t) => t.id)).toContain('coverage')
+    expect(searchTerms(terms, 'per').map((t) => t.id)).toContain('per')
+  })
+})
