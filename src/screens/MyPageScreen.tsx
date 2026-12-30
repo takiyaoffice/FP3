@@ -3,6 +3,7 @@ import { FieldIcon } from '../components/FieldIcon'
 import { FieldAccuracy } from '../components/FieldAccuracy'
 import { PageTitle } from '../components/Header'
 import { MonthCalendar } from '../components/StudyCalendar'
+import { TrackProgress } from '../components/TrackProgress'
 import { Bar, IconTile, Row, SampleNote, Section } from '../components/ui'
 import { findField } from '../content'
 import { examFormats } from '../content/exam'
@@ -41,20 +42,8 @@ export function MyPageScreen() {
       </Section>
 
       <Section title="学科・実技の進捗">
-        <div className="card pad track-bars">
-          {(['gakka', 'jitsugi'] as const).map((track) => {
-            const { done, total: all } = record.trackProgress[track]
-            const name = track === 'gakka' ? '学科' : '実技'
-            return (
-              <div key={track}>
-                <p>
-                  <span>{name}</span>
-                  <span>{done} / {all}問<b>{percent(done, all)}%</b></span>
-                </p>
-                <Bar value={percent(done, all)} label={`${name}の進捗率`} />
-              </div>
-            )
-          })}
+        <div className="card pad">
+          <TrackProgress progress={record.trackProgress} />
         </div>
       </Section>
 

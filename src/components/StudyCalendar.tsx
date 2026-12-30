@@ -1,32 +1,11 @@
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
-import { formatDate, formatMinutes, fromISO, toISO, WEEKDAYS, weekdayIndex, weekOf } from '../lib/date'
+import { formatDate, formatMinutes, fromISO, toISO, WEEKDAYS, weekdayIndex } from '../lib/date'
 import type { LearningRecord } from '../types/learning'
 
 interface Props {
   days: LearningRecord['days']
   today: string
-}
-
-/** ホーム用：今週の7日間 */
-export function WeekStrip({ days, today }: Props) {
-  const minutes = new Map(days.map((d) => [d.date, d.minutes]))
-  return (
-    <ol className="week">
-      {weekOf(today).map((date, i) => {
-        const min = minutes.get(date) ?? 0
-        return (
-          <li key={date} data-today={date === today} data-studied={min > 0} data-future={date > today}>
-            <span className="week-name">{WEEKDAYS[i]}</span>
-            <span className="week-dot" aria-label={`${formatDate(date, false)} ${min > 0 ? `${min}分学習` : '学習なし'}`}>
-              {min > 0 ? <Check size={18} strokeWidth={2.6} aria-hidden /> : fromISO(date).getDate()}
-            </span>
-            <span className="week-min">{min > 0 ? `${min}分` : ''}</span>
-          </li>
-        )
-      })}
-    </ol>
-  )
 }
 
 const level = (min: number) => (min === 0 ? 0 : min < 20 ? 1 : min < 40 ? 2 : 3)

@@ -21,6 +21,8 @@ export function createSampleRecord(today: string): LearningRecord {
     ['g-asset-1', 2, -1],
     ['j-life-2', 0, -3],
   ]
+  const wrongQuestions = wrong.map(([questionId, at, due]) => ({ questionId, lastWrongAt: ago(at), reviewOn: ago(due) }))
+  const due = wrongQuestions.filter((w) => w.reviewOn <= today).map((w) => w.questionId)
   return {
     examDate: addDays(today, 46),
     weeklyGoalMinutes: 180,
@@ -37,11 +39,11 @@ export function createSampleRecord(today: string): LearningRecord {
     completedLessonIds: ['life-coefficients', 'risk-insurance-types'],
     lastLessonId: 'asset-bond-price',
     todayMenu: [
-      { id: 'm1', kind: 'review', title: '前回間違えた問題', detail: '復習', minutes: 3, done: true, to: quizUrl({ ids: ['g-tax-2', 'g-estate-2'], title: '復習' }) },
-      { id: 'm2', kind: 'lesson', title: '金利と債券価格', detail: '教材', minutes: 6, done: false, to: '/learn/asset/asset-bond-price' },
+      { id: 'm1', kind: 'lesson', title: '生命保険の3つの基本型', detail: '教材', minutes: 7, done: true, to: '/learn/risk/risk-insurance-types' },
+      { id: 'm2', kind: 'review', title: '間違えた問題の復習', detail: `${due.length}問`, minutes: 5, done: false, to: quizUrl({ ids: due, title: '復習' }) },
       { id: 'm3', kind: 'quiz', title: 'タックスの問題', detail: '学科', minutes: 5, done: false, to: quizUrl({ track: 'gakka', field: 'tax' }) },
     ],
-    wrongQuestions: wrong.map(([questionId, at, due]) => ({ questionId, lastWrongAt: ago(at), reviewOn: ago(due) })),
+    wrongQuestions,
     favoriteQuestionIds: ['g-life-2', 'j-estate-1'],
     favoriteTermIds: ['legal-share', 'loss-offset', 'coverage'],
     reviewHistory: [

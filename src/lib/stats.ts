@@ -40,6 +40,3 @@ export function weakFields(results: LearningRecord['fieldResults']): FieldId[] {
     .filter((id) => fieldStat(results[id]).weak)
     .sort((a, b) => fieldStat(results[a]).rate! - fieldStat(results[b]).rate!)
 }
-
-export const dueReviews = (record: LearningRecord, today: string) =>
-  record.wrongQuestions.filter((w) => w.reviewOn <= today)

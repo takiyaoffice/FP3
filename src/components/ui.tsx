@@ -27,23 +27,6 @@ export function Bar({ value, tone, label }: { value: number; tone?: 'weak' | 'li
   )
 }
 
-export function Ring({ value, label }: { value: number; label: string }) {
-  const r = 34
-  const c = 2 * Math.PI * r
-  return (
-    <div className="ring" role="img" aria-label={`${label} ${value}%`}>
-      <svg viewBox="0 0 80 80" aria-hidden>
-        <circle cx="40" cy="40" r={r} className="ring-track" />
-        <circle cx="40" cy="40" r={r} className="ring-value" strokeDasharray={`${(c * value) / 100} ${c}`} />
-      </svg>
-      <span>
-        {value}
-        <small>%</small>
-      </span>
-    </div>
-  )
-}
-
 export function Segment<T extends string>({ options, value, onChange, label }: { options: [T, string][]; value: T; onChange: (v: T) => void; label: string }) {
   return (
     <div className="segment" role="group" aria-label={label}>
@@ -99,7 +82,7 @@ export function SampleNote() {
   return (
     <p className="sample-note">
       <FlaskConical size={16} aria-hidden />
-      学習記録はサンプルです。実際の記録はまだ保存されません。
+      学習記録はサンプルです（保存機能は準備中）
     </p>
   )
 }

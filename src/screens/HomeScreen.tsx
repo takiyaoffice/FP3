@@ -1,13 +1,12 @@
 import { Bell, BookOpen, Check, ChevronRight, Flame, PencilLine, Play, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { FieldAccuracy } from '../components/FieldAccuracy'
-import { WeekStrip } from '../components/StudyCalendar'
-import { Bar, Ring, SampleNote, Section } from '../components/ui'
+import { TrackProgress } from '../components/TrackProgress'
+import { Bar, SampleNote, Section, WeakTag } from '../components/ui'
 import { fieldName, findLesson } from '../content'
 import { useLearningRecord } from '../hooks/useLearningRecord'
 import { daysBetween, formatDate, formatMinutes } from '../lib/date'
 import { quizUrl } from '../lib/quiz'
-import { dueReviews, percent, streak, weakFields, weekMinutes } from '../lib/stats'
+import { percent, streak, weakFields, weekMinutes } from '../lib/stats'
 
 const menuIcons = { lesson: BookOpen, quiz: PencilLine, review: RotateCcw }
 
@@ -15,9 +14,7 @@ export function HomeScreen() {
   const { record, today, isSample } = useLearningRecord()
   const lesson = findLesson(record.lastLessonId)
   const week = weekMinutes(record.days, today)
-  const due = dueReviews(record, today)
   const weak = weakFields(record.fieldResults)
-  const menuDone = record.todayMenu.filter((m) => m.done).length
 
   return (
     <main className="screen">
@@ -43,11 +40,11 @@ export function HomeScreen() {
               <span>{formatDate(record.examDate)}</span>
             </h1>
           )}
-          <p className="hero-streak">
+          <Link to="/me" className="hero-streak">
             <Flame size={20} aria-hidden />
             <b>{streak(record.days, today)}日</b>
             連続学習中
-          </p>
+          </Link>
         </div>
         <div className="hero-goal">
           <p>
@@ -92,55 +89,20 @@ export function HomeScreen() {
               </Link>
             )
           })}
-          <p className="list-foot">
-            {record.todayMenu.length}件中{menuDone}件が完了
-          </p>
         </div>
       </Section>
 
-      {due.length > 0 && (
-        <Link to={quizUrl({ ids: due.map((d) => d.questionId), title: '復習' })} className="review-card">
-          <RotateCcw size={22} aria-hidden />
-          <span>
-            <b>{due.length}問</b>が復習のタイミングです
-          </span>
-          <span className="review-go">
-            復習する
-            <ChevronRight size={16} aria-hidden />
-          </span>
-        </Link>
-      )}
-
-      <Section title="学習の進み具合">
-        <div className="two-col">
-          {(['gakka', 'jitsugi'] as const).map((track) => {
-            const { done, total } = record.trackProgress[track]
-            const name = track === 'gakka' ? '学科' : '実技'
-            return (
-              <Link key={track} to={`/practice?track=${track}`} className="card progress-card">
-                <h3>{name}</h3>
-                <Ring value={percent(done, total)} label={`${name}の進捗率`} />
-                <p>
-                  {done} / {total}問
-                </p>
-              </Link>
-            )
-          })}
-        </div>
-      </Section>
-
-      <Section title="分野別の正答率">
-        {weak.length > 0 && (
-          <p className="section-lead">
-            苦手は<b>{weak.map(fieldName).join('、')}</b>。選ぶと問題を解けます。
-          </p>
-        )}
-        <FieldAccuracy results={record.fieldResults} />
-      </Section>
-
-      <Section title="今週の学習" action={{ label: 'カレンダー', to: '/me' }}>
-        <div className="card pad">
-          <WeekStrip days={record.days} today={today} />
+      <Section title="学習状況" action={{ label: '詳しく見る', to: '/me' }}>
+        <div className="card status-card">
+          <TrackProgress progress={record.trackProgress} />
+          {weak.length > 0 && (
+            <Link to={quizUrl({ field: weak[0] })} className="row status-weak">
+              <WeakTag />
+              <span className="row-main">{weak.map(fieldName).join('、')}</span>
+              <span className="text-link">解く</span>
+              <ChevronRight size={18} className="row-chevron" aria-hidden />
+            </Link>
+          )}
         </div>
       </Section>
     </main>

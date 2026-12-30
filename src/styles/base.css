@@ -24,7 +24,7 @@ html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(64px + var(--saf
 body {
   background: var(--bg);
   color: var(--ink);
-  font: 16px/1.7 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic UI', system-ui, sans-serif;
+  font: 15px/1.7 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'Yu Gothic UI', system-ui, sans-serif;
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
