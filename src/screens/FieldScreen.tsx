@@ -60,14 +60,14 @@ export function FieldScreen() {
           <Row
             icon={<IconTile Icon={PencilLine} />}
             title="学科の問題を解く"
-            detail={`${countQuestions({ track: 'gakka', field: field.id })}問`}
-            to={quizUrl({ track: 'gakka', field: field.id })}
+            detail={`収録${countQuestions({ track: 'gakka', field: field.id })}問から20問ずつ`}
+            to={quizUrl({ track: 'gakka', field: field.id, limit: 20 })}
           />
           <Row
             icon={<IconTile Icon={NotebookPen} />}
             title="実技の問題を解く"
-            detail={`${countQuestions({ track: 'jitsugi', field: field.id })}問`}
-            to={quizUrl({ track: 'jitsugi', field: field.id })}
+            detail={`収録${countQuestions({ track: 'jitsugi', field: field.id })}問から10問ずつ`}
+            to={quizUrl({ track: 'jitsugi', field: field.id, limit: 10 })}
           />
         </div>
       </Section>

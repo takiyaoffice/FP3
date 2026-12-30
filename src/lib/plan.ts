@@ -46,7 +46,7 @@ export function lessonSchedule(data: StudyData, today: string): { date: string; 
 
 function pickQuestions(data: StudyData, today: string): string[] {
   const learned = new Set(lessons.filter((l) => data.lessons[l.id]).map((l) => l.fieldId))
-  const fresh = questions.filter((q) => learned.has(q.fieldId) && !data.questions[q.id]?.correct && !data.questions[q.id]?.review)
+  const fresh = questions.filter((q) => (q.lessonId ? data.lessons[q.lessonId] : learned.has(q.fieldId)) && !data.questions[q.id]?.correct && !data.questions[q.id]?.review)
   const exam = activeExam(data, today)
   const days = exam ? Math.max(1, daysBetween(today, exam)) : 30
   if (fresh.length > 0) return fresh.slice(0, Math.min(20, Math.max(5, Math.ceil(fresh.length / days)))).map((q) => q.id)

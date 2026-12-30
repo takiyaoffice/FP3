@@ -20,7 +20,7 @@ export function AnalysisScreen() {
         <>
           <Section title="つまずいている単元">
             {weak.length === 0 ? (
-              <p className="fine">理解度チェックの問題を3回以上解いた単元のうち、正答率60%未満のものはありません。</p>
+              <p className="fine">単元の問題を3回以上解いた単元のうち、正答率60%未満のものはありません。</p>
             ) : (
               <div className="card list">
                 {weak.map(({ lesson, rate, answered }) => (

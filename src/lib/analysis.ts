@@ -1,5 +1,5 @@
 /** 成績分析。学習記録から、伸びと弱点を求める純粋関数。 */
-import { lessons } from '../content'
+import { lessons, questionsOfLesson } from '../content'
 import type { Lesson } from '../types/content'
 import type { StudyData } from '../types/learning'
 import { addDays, weekOf } from './date'
@@ -16,11 +16,11 @@ export function weeklyAccuracy(data: StudyData, today: string, weeks = 6) {
   })
 }
 
-/** つまずいている単元。理解度チェックの問題を3回以上解き、正答率が低いものから */
+/** つまずいている単元。単元の問題を3回以上解き、正答率が低いものから */
 export function weakLessons(data: StudyData, max = 5): { lesson: Lesson; rate: number; answered: number }[] {
   return lessons
     .map((lesson) => {
-      const states = lesson.checkQuestionIds.flatMap((id) => data.questions[id] ?? [])
+      const states = questionsOfLesson(lesson.id).flatMap((q) => data.questions[q.id] ?? [])
       const answered = states.reduce((s, q) => s + q.answered, 0)
       return { lesson, answered, rate: percent(states.reduce((s, q) => s + q.correct, 0), answered) }
     })

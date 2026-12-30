@@ -54,6 +54,8 @@ export type JitsugiKind = 'calc' | 'document' | 'case'
 interface QuestionBase {
   id: string
   fieldId: FieldId
+  /** 対応する単元。単元ごとの練習と、つまずきの分析に使う */
+  lessonId?: string
   text: string
   /** 問題文とともに示す資料 */
   material?: { title: string; rows: [string, string][]; note?: string }

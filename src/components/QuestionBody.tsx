@@ -19,7 +19,7 @@ export function QuestionBody({ question: q }: { question: Question }) {
               {q.material.rows.map(([k, v]) => (
                 <tr key={k}>
                   <th scope="row">{k}</th>
-                  <td>{v}</td>
+                  <td data-long={v.length > 12 || undefined}>{v}</td>
                 </tr>
               ))}
             </tbody>

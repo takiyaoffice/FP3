@@ -11,14 +11,14 @@ import type { Track } from '../types/content'
 
 const menus: Record<Track, { title: string; detail: string; Icon: typeof Star; params: QuizParams }[]> = {
   gakka: [
-    { title: '一問一答', detail: '全分野から10問ずつ', Icon: ListChecks, params: { track: 'gakka', limit: 10, title: '一問一答' } },
-    { title: '正誤問題', detail: '○か×で答える', Icon: CircleDot, params: { track: 'gakka', format: 'truefalse', limit: 10, title: '正誤問題' } },
-    { title: '選択問題', detail: '3つから1つを選ぶ', Icon: ClipboardList, params: { track: 'gakka', format: 'choice', limit: 10, title: '選択問題' } },
+    { title: '一問一答', detail: '全分野・10問ずつ', Icon: ListChecks, params: { track: 'gakka', limit: 10, title: '一問一答' } },
+    { title: '正誤問題', detail: '○か×・10問ずつ', Icon: CircleDot, params: { track: 'gakka', format: 'truefalse', limit: 10, title: '正誤問題' } },
+    { title: '選択問題', detail: '三択・10問ずつ', Icon: ClipboardList, params: { track: 'gakka', format: 'choice', limit: 10, title: '選択問題' } },
   ],
   jitsugi: [
-    { title: '計算問題', detail: '公式を使って計算する', Icon: Calculator, params: { track: 'jitsugi', kind: 'calc' } },
-    { title: '資料読み取り', detail: '表や資料から答えを導く', Icon: FileSearch, params: { track: 'jitsugi', kind: 'document' } },
-    { title: '実践形式', detail: '事例にそって判断する', Icon: NotebookPen, params: { track: 'jitsugi', kind: 'case' } },
+    { title: '計算問題', detail: '公式・10問ずつ', Icon: Calculator, params: { track: 'jitsugi', kind: 'calc', limit: 10 } },
+    { title: '資料読み取り', detail: '資料・10問ずつ', Icon: FileSearch, params: { track: 'jitsugi', kind: 'document', limit: 10 } },
+    { title: '実践形式', detail: '事例・10問ずつ', Icon: NotebookPen, params: { track: 'jitsugi', kind: 'case', limit: 10 } },
   ],
 }
 
@@ -60,7 +60,7 @@ export function PracticeScreen() {
             />
           ))}
           {track === 'gakka' && (
-            <Row icon={<IconTile Icon={SquareStack} />} title="分野別演習" detail="6分野から選ぶ" to="/practice/fields" />
+            <Row icon={<IconTile Icon={SquareStack} />} title="分野別演習" detail="6分野から選ぶ・20問ずつ" to="/practice/fields" />
           )}
           <Row icon={<IconTile Icon={Shuffle} />} title="ランダム演習" detail={`収録している全${countQuestions({ track })}問から20問`} to={quizUrl({ track, random: true, limit: 20, title: 'ランダム演習' })} />
         </div>

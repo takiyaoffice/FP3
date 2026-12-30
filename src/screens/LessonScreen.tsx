@@ -4,7 +4,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { Diagram } from '../components/diagrams'
 import { BackBar } from '../components/Header'
 import { Row, Section } from '../components/ui'
-import { fieldName, findLesson, findTerm } from '../content'
+import { fieldName, findLesson, findTerm, questionsOfLesson } from '../content'
 import { lawBaseDate } from '../content/exam'
 import { useStudyData } from '../hooks/useLearningRecord'
 import { useStudyTimer } from '../hooks/useStudyTimer'
@@ -71,6 +71,16 @@ export function LessonScreen() {
               {findTerm(id)!.name}
             </Link>
           ))}
+        </div>
+      </Section>
+
+      <Section title="もっと練習する">
+        <div className="card list">
+          <Row
+            title="この単元の練習問題"
+            detail={`収録${questionsOfLesson(lesson.id).length}問から10問ずつ（まだ解いていない問題を優先）`}
+            to={quizUrl({ unit: lesson.id, limit: 10, title: `練習：${lesson.title}` })}
+          />
         </div>
       </Section>
 

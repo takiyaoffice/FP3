@@ -3,6 +3,13 @@ import type { UpdateEntry } from '../types/content'
 /** 教材・問題・制度の変更履歴。新しいものを先頭に追加し、過去の記録は消さない。 */
 export const updates: UpdateEntry[] = [
   {
+    id: 'u-2026-12-30-500',
+    date: '2026-12-30',
+    kind: 'content',
+    title: '問題を500問に増やしました',
+    body: '学科362問、実技138問になりました。単元ごとの練習問題を追加し、演習ではまだ解いていない問題を優先して出題します。',
+  },
+  {
     id: 'u-2026-12-30-mock',
     date: '2026-12-30',
     kind: 'app',

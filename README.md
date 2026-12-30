@@ -47,6 +47,7 @@ npm run build    # dist/ に出力（静的ホスティングにそのまま置�
 ## 教材・問題の追加
 
 - 分野ごとに `src/content/lessons/` と `src/content/questions/` へ追加する。問題は `build.ts` の補助関数で短く書ける
+- 単元ごとの練習問題は `questions/drills/` に置く。`lessonId` で単元と結び付き、単元の練習と「つまずいている単元」の分析に使われる
 - 正解の選択肢は文だけ、不正解の選択肢は `[文, 解説]` で書く
 - 図解は `flow` `compare` `timeline` `layers` の4種類なら、データを書くだけで作れる
 - `npm test` で、参照切れ・解説の抜け・正解位置の偏りを検出する

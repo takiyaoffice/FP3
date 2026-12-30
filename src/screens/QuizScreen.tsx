@@ -11,7 +11,7 @@ import { buildQuiz, isCorrect, type Answer } from '../lib/quiz'
 import { useStudyTimer } from '../hooks/useStudyTimer'
 import { completeLesson, recordAnswer } from '../lib/progress'
 import { loadSession, saveSession } from '../lib/session'
-import { updateData } from '../lib/store'
+import { getState, updateData } from '../lib/store'
 import type { Question } from '../types/content'
 
 export function QuizScreen() {
@@ -27,7 +27,7 @@ function start(params: URLSearchParams) {
     // 教材の更新で問題が減っていたら、回答との対応が崩れるため再開しない
     if (questions.every((q) => q !== undefined)) return { title: saved.title, questions, answers: saved.answers, lessonId: saved.lessonId }
   }
-  return { ...buildQuiz(params), answers: [] as Answer[], lessonId: params.get('lesson') }
+  return { ...buildQuiz(params, (id) => getState().data.questions[id]?.answered ?? 0), answers: [] as Answer[], lessonId: params.get('lesson') }
 }
 
 function QuizSession({ params }: { params: URLSearchParams }) {

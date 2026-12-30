@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fields, findLesson, findQuestion, findTerm, lessons, questions, regulationKeysOf, terms } from './content'
+import { fields, findLesson, findQuestion, findTerm, lessons, questions, questionsOfLesson, regulationKeysOf, terms } from './content'
 import { addDays, daysBetween, weekOf } from './lib/date'
 import { buildQuiz, countQuestions, isCorrect, parseNumber, quizUrl, termQuiz } from './lib/quiz'
 import { fieldStat, streak, weekMinutes } from './lib/stats'
@@ -29,9 +29,20 @@ describe('コンテンツの整合性', () => {
     expect(lessons).toHaveLength(30)
     for (const l of lessons) l.checkQuestionIds.forEach((id) => expect(findQuestion(id)!.fieldId, id).toBe(l.fieldId))
   })
-  it('学科のすべての問題が、いずれかの単元の理解度チェックに含まれる', () => {
-    const used = new Set(lessons.flatMap((l) => l.checkQuestionIds))
-    expect(questions.filter((q) => q.track === 'gakka' && !used.has(q.id)).map((q) => q.id)).toEqual([])
+  it('学科のすべての問題が、同じ分野の単元に対応している', () => {
+    expect(questions.filter((q) => q.track === 'gakka' && !q.lessonId).map((q) => q.id)).toEqual([])
+    for (const q of questions) if (q.lessonId) expect(findLesson(q.lessonId)?.fieldId, q.id).toBe(q.fieldId)
+    for (const l of lessons) expect(questionsOfLesson(l.id).length, l.id).toBeGreaterThanOrEqual(10)
+  })
+  it('全部で500問あり、同じ問題文がない', () => {
+    expect(questions).toHaveLength(500)
+    const keys = questions.map((q) => q.text + JSON.stringify(q.material ?? ''))
+    expect(keys.filter((k, i) => keys.indexOf(k) !== i)).toEqual([])
+  })
+  it('追加した計算問題が、制度の値から正しく計算されている', () => {
+    const text = (id: string) => { const q = findQuestion(id)!; return q.format === 'choice' ? q.choices[q.answerIndex].text : '' }
+    expect(['j-life-20', 'j-life-21', 'j-risk-13', 'j-risk-14', 'j-tax-9', 'j-tax-13', 'j-tax-14', 'j-tax-15', 'j-estate-18', 'j-estate-19', 'j-inherit-21'].map(text))
+      .toEqual(['1,136,000円', '48,000円', '35万円', '600万円', '1,850万円', '28万円', '101万円', '14万円', '284.2万円', '300万円', '78万円'])
   })
   it('模擬試験1回分の問題数があり、正解の位置が偏っていない', () => {
     const tf = questions.filter((q) => q.format === 'truefalse')
@@ -83,6 +94,14 @@ describe('問題演習', () => {
     expect(new Set(limited.map((q) => q.id)).size).toBe(10)
     const byField = fields.map((f) => countQuestions({ track: 'gakka', field: f.id }))
     expect(byField.reduce((a, b) => a + b)).toBe(countQuestions({ track: 'gakka' }))
+  })
+  it('出題数を絞るときは、まだ解いていない問題を優先する', () => {
+    const pool = questions.filter((q) => q.lessonId === 'tax-filing')
+    const answered = new Set(pool.slice(5).map((q) => q.id))
+    const picked = buildQuiz(params(quizUrl({ unit: 'tax-filing', limit: 10 })), (id) => (answered.has(id) ? 1 : 0)).questions
+    expect(picked).toHaveLength(10)
+    expect(pool.slice(0, 5).every((q) => picked.includes(q))).toBe(true)
+    expect(picked.every((q) => q.lessonId === 'tax-filing')).toBe(true)
   })
   it('用語クイズの正解が選択肢と一致する', () => {
     for (const q of termQuiz(terms, terms.length))
