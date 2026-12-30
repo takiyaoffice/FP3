@@ -37,7 +37,7 @@ export function UpdatesScreen() {
           {regulations.map((r) => (
             <li key={r.key}>
               <p>{r.label}</p>
-              <b>{r.value}</b>
+              <b>{r.value}</b> {!r.verified && <span className="tag">再確認予定</span>}
               <p className="row-detail">
                 {formatDate(r.asOf)}時点・<a href={r.source.url}>{r.source.name}</a>
               </p>

@@ -57,6 +57,8 @@ export interface QuizParams {
   kind?: JitsugiKind
   field?: FieldId
   random?: boolean
+  /** 出題数の上限。問題が多いときは無作為に選ぶ */
+  limit?: number
   ids?: string[]
   title?: string
   source?: 'terms'
@@ -64,7 +66,7 @@ export interface QuizParams {
 
 export function quizUrl(p: QuizParams): string {
   const s = new URLSearchParams()
-  for (const [k, v] of Object.entries(p)) if (v) s.set(k, Array.isArray(v) ? v.join(',') : v === true ? '1' : v)
+  for (const [k, v] of Object.entries(p)) if (v) s.set(k, Array.isArray(v) ? v.join(',') : v === true ? '1' : String(v))
   return `/quiz?${s}`
 }
 
@@ -90,6 +92,7 @@ export function buildQuiz(s: URLSearchParams): QuizSet {
     kind: (s.get('kind') as JitsugiKind) ?? undefined,
     field: findField(s.get('field') ?? undefined)?.id,
     random: s.has('random'),
+    limit: Number(s.get('limit')) || undefined,
     ids: s.get('ids')?.split(','),
   }
   if (s.get('source') === 'terms') return { title: '用語クイズ', questions: termQuiz(terms) }
@@ -98,7 +101,7 @@ export function buildQuiz(s: URLSearchParams): QuizSet {
     p.track === 'gakka' ? '学科' : p.track === 'jitsugi' ? '実技' : '',
     p.field ? fieldName(p.field) : p.kind ? jitsugiKindName[p.kind] : '演習',
   ]
-  return { title: s.get('title') ?? auto.filter(Boolean).join(' '), questions: p.random ? shuffle(list) : list }
+  return { title: s.get('title') ?? auto.filter(Boolean).join(' '), questions: (p.random || p.limit ? shuffle(list) : list).slice(0, p.limit) }
 }
 
 /** 用語集から「意味 → 用語」の三択を作る */

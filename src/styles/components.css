@@ -173,3 +173,24 @@ a.row:active { background: var(--tint); }
 .share b { display: block; font-size: 21px; }
 .share-spouse { background: var(--green); color: #fff; border-radius: 12px 0 0 12px; }
 .share-other { flex: 1; background: #bfe2d1; border-radius: 0 12px 12px 0; }
+.g-flow, .g-timeline, .g-layers { display: grid; grid-template-columns: minmax(0, 1fr); padding: 4px; }
+.g-flow li { position: relative; display: flex; gap: 12px; padding-bottom: 14px; }
+.g-flow li:last-child, .g-timeline li:last-child { padding-bottom: 0; }
+.g-flow li:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--tint-2); }
+.g-no { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--green); color: #fff; font-size: 13px; font-weight: 700; }
+.g-flow b, .g-timeline b, .g-layers b { display: block; font-size: 14px; line-height: 1.6; }
+.g-flow small, .g-timeline span, .g-layers span { display: block; font-size: 13px; line-height: 1.6; color: var(--sub); }
+.g-compare { border-radius: 10px; background: var(--bg); border: 1px solid var(--line); animation: fade .25s; }
+.g-compare div { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.55; }
+.g-compare div + div { border-top: 1px solid var(--line); }
+.g-compare dt { color: var(--sub); font-size: 13px; }
+.g-compare dd { font-weight: 700; }
+.g-note { min-height: 0; }
+.g-timeline li { position: relative; padding: 0 0 16px 26px; }
+.g-timeline li::before { content: ''; position: absolute; left: 0; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--green); }
+.g-timeline li:not(:last-child)::after { content: ''; position: absolute; left: 6px; top: 22px; bottom: 0; width: 2px; background: var(--tint-2); }
+.g-timeline b { color: var(--deep); }
+.g-layers { gap: 4px; }
+.g-layers li { padding: 10px 12px; border-radius: 10px; background: #d5ebe0; }
+.g-layers span { color: var(--ink); }
+@keyframes fade { from { opacity: 0; } }

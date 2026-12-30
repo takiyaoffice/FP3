@@ -10,9 +10,9 @@ import type { Track } from '../types/content'
 
 const menus: Record<Track, { title: string; detail: string; Icon: typeof Star; params: QuizParams }[]> = {
   gakka: [
-    { title: '一問一答', detail: 'すべての問題を順番に', Icon: ListChecks, params: { track: 'gakka', title: '一問一答' } },
-    { title: '正誤問題', detail: '○か×で答える', Icon: CircleDot, params: { track: 'gakka', format: 'truefalse', title: '正誤問題' } },
-    { title: '選択問題', detail: '3つから1つを選ぶ', Icon: ClipboardList, params: { track: 'gakka', format: 'choice', title: '選択問題' } },
+    { title: '一問一答', detail: '全分野から10問ずつ', Icon: ListChecks, params: { track: 'gakka', limit: 10, title: '一問一答' } },
+    { title: '正誤問題', detail: '○か×で答える', Icon: CircleDot, params: { track: 'gakka', format: 'truefalse', limit: 10, title: '正誤問題' } },
+    { title: '選択問題', detail: '3つから1つを選ぶ', Icon: ClipboardList, params: { track: 'gakka', format: 'choice', limit: 10, title: '選択問題' } },
   ],
   jitsugi: [
     { title: '計算問題', detail: '数値を入力して答える', Icon: Calculator, params: { track: 'jitsugi', kind: 'calc' } },
@@ -46,14 +46,14 @@ export function PracticeScreen() {
               icon={<IconTile Icon={m.Icon} />}
               title={m.title}
               detail={m.detail}
-              end={<span className="count">{countQuestions(m.params)}問</span>}
+              end={<span className="count">収録{countQuestions(m.params)}問</span>}
               to={quizUrl(m.params)}
             />
           ))}
           {track === 'gakka' && (
             <Row icon={<IconTile Icon={SquareStack} />} title="分野別演習" detail="6分野から選ぶ" to="/practice/fields" />
           )}
-          <Row icon={<IconTile Icon={Shuffle} />} title="ランダム演習" detail="順番を入れ替えて出題" to={quizUrl({ track, random: true, title: 'ランダム演習' })} />
+          <Row icon={<IconTile Icon={Shuffle} />} title="ランダム演習" detail={`収録している全${countQuestions({ track })}問から20問`} to={quizUrl({ track, random: true, limit: 20, title: 'ランダム演習' })} />
         </div>
       </Section>
 

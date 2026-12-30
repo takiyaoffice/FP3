@@ -1,4 +1,4 @@
-import { ChevronRight, PencilLine } from 'lucide-react'
+import { ChevronRight, NotebookPen, PencilLine } from 'lucide-react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { FieldIcon } from '../components/FieldIcon'
 import { BackBar } from '../components/Header'
@@ -58,6 +58,12 @@ export function FieldScreen() {
             title="学科の問題を解く"
             detail={`${countQuestions({ track: 'gakka', field: field.id })}問`}
             to={quizUrl({ track: 'gakka', field: field.id })}
+          />
+          <Row
+            icon={<IconTile Icon={NotebookPen} />}
+            title="実技の問題を解く"
+            detail={`${countQuestions({ track: 'jitsugi', field: field.id })}問`}
+            to={quizUrl({ track: 'jitsugi', field: field.id })}
           />
         </div>
       </Section>

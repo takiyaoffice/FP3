@@ -19,6 +19,19 @@ export type DiagramId =
   | 'coverage-ratio'
   | 'legal-share'
 
+/** 図解。専用の図は id、汎用の図はデータだけで作れる kind で指定する。 */
+export type DiagramSpec = { caption: string } & (
+  | { id: DiagramId }
+  /** 手順。[見出し, 説明] */
+  | { kind: 'flow'; steps: [string, string][] }
+  /** タブで切り替える比較。項目は3つまで */
+  | { kind: 'compare'; items: { name: string; rows: [string, string][]; note?: string }[] }
+  /** 時系列。[時期, 内容] */
+  | { kind: 'timeline'; points: [string, string][] }
+  /** 積み重ね。上の段から順に [名前, 説明] */
+  | { kind: 'layers'; layers: [string, string][] }
+)
+
 export interface Lesson {
   id: string
   fieldId: FieldId
@@ -26,7 +39,7 @@ export interface Lesson {
   minutes: number
   lead: string
   sections: { heading: string; body: string }[]
-  diagram: { id: DiagramId; caption: string }
+  diagram: DiagramSpec
   example: { title: string; body: string }
   examPoints: string[]
   termIds: string[]
@@ -85,6 +98,8 @@ export interface Regulation {
   /** この値を確認した時点の法令基準日 */
   asOf: string
   source: { name: string; url: string }
+  /** 出典ページの内容と照合済みか。false の値は公開前に必ず確認する */
+  verified: boolean
 }
 
 export interface UpdateEntry {

@@ -18,7 +18,7 @@ export function LessonScreen() {
       <h2 className="lesson-title">{lesson.title}</h2>
       <p className="lesson-lead">{lesson.lead}</p>
 
-      <Diagram {...lesson.diagram} />
+      <Diagram spec={lesson.diagram} />
 
       {lesson.sections.map((s) => (
         <section key={s.heading} className="prose">

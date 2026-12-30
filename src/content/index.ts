@@ -3,11 +3,8 @@ import { regulationKeysIn, resolveTokens } from '../lib/tokens'
 import type { FieldId } from '../types/content'
 import { fields } from './fields'
 import { lessonSource } from './lessons'
-import { gakkaSource } from './questions/gakka'
-import { jitsugiSource } from './questions/jitsugi'
+import { questionSource } from './questions'
 import { termSource } from './terms'
-
-const questionSource = [...gakkaSource, ...jitsugiSource]
 
 export { fields }
 export const lessons = resolveTokens(lessonSource)

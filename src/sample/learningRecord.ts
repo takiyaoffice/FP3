@@ -3,7 +3,7 @@
  * 本番の記録機能（STEP 3）ができたら、useLearningRecord の参照先を差し替えて、このファイルは削除する。
  * コンテンツ（src/content）とは混ぜないこと。
  */
-import { quizUrl } from '../lib/quiz'
+import { countQuestions, quizUrl } from '../lib/quiz'
 import { addDays } from '../lib/date'
 import type { LearningRecord } from '../types/learning'
 
@@ -35,7 +35,7 @@ export function createSampleRecord(today: string): LearningRecord {
       estate: { answered: 18, correct: 10 },
       inherit: { answered: 8, correct: 6 },
     },
-    trackProgress: { gakka: { done: 134, total: 300 }, jitsugi: { done: 28, total: 100 } },
+    trackProgress: { gakka: { done: 38, total: countQuestions({ track: 'gakka' }) }, jitsugi: { done: 7, total: countQuestions({ track: 'jitsugi' }) } },
     completedLessonIds: ['life-coefficients', 'risk-insurance-types'],
     lastLessonId: 'asset-bond-price',
     todayMenu: [

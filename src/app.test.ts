@@ -25,6 +25,35 @@ describe('コンテンツの整合性', () => {
     for (const q of questions)
       if (q.format === 'choice') q.choices.forEach((c, i) => expect(Boolean(c.note), `${q.id}-${i}`).toBe(i !== q.answerIndex))
   })
+  it('全30単元に教材があり、理解度チェックが同じ分野の問題になっている', () => {
+    expect(fields.flatMap((f) => f.units).every((u) => u.lessonId)).toBe(true)
+    expect(lessons).toHaveLength(30)
+    for (const l of lessons) l.checkQuestionIds.forEach((id) => expect(findQuestion(id)!.fieldId, id).toBe(l.fieldId))
+  })
+  it('学科のすべての問題が、いずれかの単元の理解度チェックに含まれる', () => {
+    const used = new Set(lessons.flatMap((l) => l.checkQuestionIds))
+    expect(questions.filter((q) => q.track === 'gakka' && !used.has(q.id)).map((q) => q.id)).toEqual([])
+  })
+  it('模擬試験1回分の問題数があり、正解の位置が偏っていない', () => {
+    const tf = questions.filter((q) => q.format === 'truefalse')
+    const gakka3 = questions.filter((q) => q.track === 'gakka' && q.format === 'choice')
+    expect(tf.length).toBeGreaterThanOrEqual(30)
+    expect(gakka3.length).toBeGreaterThanOrEqual(30)
+    expect(questions.filter((q) => q.track === 'jitsugi').length).toBeGreaterThanOrEqual(20)
+    const trueRate = tf.filter((q) => q.answer).length / tf.length
+    expect(trueRate).toBeGreaterThan(0.35)
+    expect(trueRate).toBeLessThan(0.65)
+    const all3 = questions.filter((q) => q.format === 'choice')
+    for (const i of [0, 1, 2]) expect(all3.filter((q) => q.answerIndex === i).length / all3.length, `位置${i}`).toBeGreaterThan(0.2)
+  })
+  it('択一問題の選択肢が重複しない', () => {
+    for (const q of questions) if (q.format === 'choice') expect(new Set(q.choices.map((c) => c.text)).size, q.id).toBe(q.choices.length)
+  })
+  it('制度の値を変えても整合する計算例になっている', () => {
+    const text = (id: string) => { const q = findQuestion(id)!; return q.format === 'choice' ? q.choices[q.answerIndex].text : '' }
+    expect([text('g-tax-3'), text('j-tax-1'), text('j-estate-3'), text('j-inherit-3'), text('j-inherit-4'), text('j-life-6'), text('g-inherit-11')])
+      .toEqual(['1,500万円', '20万円', '1,200万円', '4,600万円', '50万円', '24%', '1,500万円'])
+  })
   it('制度データの埋め込みが残っていない', () => {
     expect(JSON.stringify([lessons, questions, terms])).not.toContain('{{')
     expect(regulationKeysOf('j-inherit-1')).toEqual(['inheritance.base', 'inheritance.perHeir'])
@@ -55,7 +84,10 @@ describe('問題演習', () => {
   it('URLの条件どおりに出題し、学科と実技が混ざらない', () => {
     expect(buildQuiz(params(quizUrl({ track: 'gakka' }))).questions.every((q) => q.track === 'gakka')).toBe(true)
     expect(buildQuiz(params(quizUrl({ ids: ['g-tax-2', 'g-life-1'] }))).questions.map((q) => q.id)).toEqual(['g-tax-2', 'g-life-1'])
-    expect(countQuestions({ track: 'gakka', field: 'tax' })).toBe(2)
+    const limited = buildQuiz(params(quizUrl({ track: 'gakka', limit: 10 }))).questions
+    expect(new Set(limited.map((q) => q.id)).size).toBe(10)
+    const byField = fields.map((f) => countQuestions({ track: 'gakka', field: f.id }))
+    expect(byField.reduce((a, b) => a + b)).toBe(countQuestions({ track: 'gakka' }))
   })
   it('用語クイズの正解が選択肢と一致する', () => {
     for (const q of termQuiz(terms, terms.length))
