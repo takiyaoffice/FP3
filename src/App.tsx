@@ -1,6 +1,9 @@
 import { useEffect } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { BottomNav } from './components/BottomNav'
+import { ensurePlan } from './lib/store'
+import { useToday } from './hooks/useLearningRecord'
+import { BackupScreen } from './screens/BackupScreen'
 import { FieldScreen } from './screens/FieldScreen'
 import { FlashcardsScreen } from './screens/FlashcardsScreen'
 import { GlossaryScreen } from './screens/GlossaryScreen'
@@ -9,6 +12,7 @@ import { LearnScreen } from './screens/LearnScreen'
 import { LessonScreen } from './screens/LessonScreen'
 import { MockExamScreen } from './screens/MockExamScreen'
 import { MyPageScreen } from './screens/MyPageScreen'
+import { PlanScreen } from './screens/PlanScreen'
 import { PracticeFieldsScreen } from './screens/PracticeFieldsScreen'
 import { PracticeScreen } from './screens/PracticeScreen'
 import { QuizScreen } from './screens/QuizScreen'
@@ -27,6 +31,8 @@ function TabLayout() {
 
 export function App() {
   const { pathname } = useLocation()
+  const today = useToday()
+  useEffect(ensurePlan, [today])
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [pathname])
@@ -44,6 +50,8 @@ export function App() {
           <Route path="/glossary" element={<GlossaryScreen />} />
           <Route path="/glossary/:termId" element={<TermScreen />} />
           <Route path="/me" element={<MyPageScreen />} />
+          <Route path="/plan" element={<PlanScreen />} />
+          <Route path="/me/backup" element={<BackupScreen />} />
           <Route path="/me/:kind" element={<RecordListScreen />} />
           <Route path="/updates" element={<UpdatesScreen />} />
         </Route>

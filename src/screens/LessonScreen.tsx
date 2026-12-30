@@ -1,21 +1,37 @@
 import { CircleCheck, Lightbulb } from 'lucide-react'
+import { useEffect } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Diagram } from '../components/diagrams'
 import { BackBar } from '../components/Header'
 import { Row, Section } from '../components/ui'
 import { fieldName, findLesson, findTerm } from '../content'
 import { lawBaseDate } from '../content/exam'
+import { useStudyData } from '../hooks/useLearningRecord'
+import { useStudyTimer } from '../hooks/useStudyTimer'
 import { formatDate } from '../lib/date'
+import { updateData } from '../lib/store'
 import { quizUrl } from '../lib/quiz'
 
 export function LessonScreen() {
   const lesson = findLesson(useParams().lessonId)
+  const { data } = useStudyData()
+  const id = lesson?.id
+  useStudyTimer()
+  useEffect(() => {
+    if (id) updateData((d) => (d.lastLessonId === id ? d : { ...d, lastLessonId: id }))
+  }, [id])
   if (!lesson) return <Navigate to="/learn" replace />
 
   return (
     <main className="screen has-action lesson" key={lesson.id}>
       <BackBar title={fieldName(lesson.fieldId)} parent={`/learn/${lesson.fieldId}`} />
       <h2 className="lesson-title">{lesson.title}</h2>
+      {data.lessons[lesson.id] && (
+        <p className="lesson-done">
+          <CircleCheck size={18} aria-hidden />
+          {formatDate(data.lessons[lesson.id])}に完了
+        </p>
+      )}
       <p className="lesson-lead">{lesson.lead}</p>
 
       <Diagram spec={lesson.diagram} />
@@ -70,8 +86,10 @@ export function LessonScreen() {
         更新日 {formatDate(lesson.updatedAt)}・法令基準日 {formatDate(lawBaseDate)}
       </p>
 
+      {!data.lessons[lesson.id] && <p className="fine">理解度チェックを最後まで解くと、この単元は完了になります。</p>}
+
       <div className="action-bar">
-        <Link className="btn" to={quizUrl({ ids: lesson.checkQuestionIds, title: '理解度チェック' })}>
+        <Link className="btn" to={quizUrl({ ids: lesson.checkQuestionIds, title: '理解度チェック', lesson: lesson.id })}>
           理解度チェック（{lesson.checkQuestionIds.length}問）
         </Link>
       </div>

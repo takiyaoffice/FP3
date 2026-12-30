@@ -3,9 +3,14 @@ import { ChevronRight } from 'lucide-react'
 import { FieldIcon } from '../components/FieldIcon'
 import { PageTitle } from '../components/Header'
 import { fields } from '../content'
+import { Bar } from '../components/ui'
+import { useStudyData } from '../hooks/useLearningRecord'
+import { lessonsDoneIn } from '../lib/progress'
+import { percent } from '../lib/stats'
 import { countQuestions } from '../lib/quiz'
 
 export function LearnScreen() {
+  const { data } = useStudyData()
   return (
     <main className="screen">
       <PageTitle title="教材" />
@@ -20,8 +25,9 @@ export function LearnScreen() {
                 <span className="field-name">{f.name}</span>
                 <span className="row-detail">{f.summary}</span>
                 <span className="field-units">
-                  全{f.units.length}単元・問題{countQuestions({ field: f.id })}問
+                  {lessonsDoneIn(data, f.id)} / {f.units.length}単元・問題{countQuestions({ field: f.id })}問
                 </span>
+                <Bar value={percent(lessonsDoneIn(data, f.id), f.units.length)} label={`${f.name}の教材の進捗`} />
               </span>
               <ChevronRight size={18} className="row-chevron" aria-hidden />
             </Link>

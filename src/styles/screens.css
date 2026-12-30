@@ -168,3 +168,25 @@ a.hero-streak:active { background: rgb(255 255 255 / 22%); }
 .status-card { overflow: hidden; }
 .status-card .track-bars { padding: 16px; }
 .status-weak { min-height: 52px; border-top: 1px solid var(--line); font-size: 13px; }
+.hero-lead { font-size: 18px; font-weight: 700; line-height: 1.5; }
+.hero-set { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 10px; padding: 0 16px; border: 1.5px solid #fff; border-radius: 12px; font-weight: 700; }
+.lesson-done { display: flex; align-items: center; gap: 6px; margin-top: -8px; color: var(--green); font-size: 13px; font-weight: 700; }
+.unit-no[data-done='true'] { background: var(--green); color: #fff; }
+.field-card .bar { margin-top: 6px; height: 6px; }
+.plan-form { display: grid; gap: 10px; }
+.plan-form label { font-weight: 700; }
+.plan-form input, #backup-text { width: 100%; padding: 0 14px; border: 1.5px solid #c6d6ce; border-radius: 14px; background: #fff; font-size: 16px; }
+.plan-form input { height: 52px; appearance: none; }
+#backup-text { padding: 10px 14px; font: 16px/1.5 monospace; resize: vertical; }
+.stages li:not([data-now='true'])::before { background: var(--tint-2); }
+.stages li:last-child::before { background: var(--deep); }
+.stages li[data-past='true'] b { color: var(--sub); }
+.plan-week h3 { font-size: 14px; color: var(--deep); margin-bottom: 6px; }
+.plan-week li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 4px 0; font-size: 14px; line-height: 1.6; }
+.plan-week small { flex: none; color: var(--sub); font-size: 12px; }
+.file-btn { position: relative; cursor: pointer; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; width: 100%; }
+.file-btn:focus-within { outline: 3px solid var(--green); outline-offset: 2px; }
+.confirm { display: grid; gap: 8px; border-color: var(--warn-bar); }
+.confirm h3 { font-size: 15px; }
+.confirm .two-col { margin-top: 4px; }

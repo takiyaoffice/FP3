@@ -1,20 +1,31 @@
-import { Bell, BookOpen, Check, ChevronRight, Flame, PencilLine, Play, RotateCcw } from 'lucide-react'
+import { Bell, CalendarDays, ChevronRight, Flame, Play } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { TodayMenu } from '../components/TodayMenu'
 import { TrackProgress } from '../components/TrackProgress'
-import { Bar, SampleNote, Section, WeakTag } from '../components/ui'
-import { fieldName, findLesson } from '../content'
+import { Bar, Empty, SaveWarning, Section, WeakTag } from '../components/ui'
+import { fieldName } from '../content'
 import { useLearningRecord } from '../hooks/useLearningRecord'
 import { daysBetween, formatDate, formatMinutes } from '../lib/date'
+import { resumeLesson } from '../lib/progress'
 import { quizUrl } from '../lib/quiz'
+import { loadSession } from '../lib/session'
 import { percent, streak, weakFields, weekMinutes } from '../lib/stats'
 
-const menuIcons = { lesson: BookOpen, quiz: PencilLine, review: RotateCcw }
-
 export function HomeScreen() {
-  const { record, today, isSample } = useLearningRecord()
-  const lesson = findLesson(record.lastLessonId)
+  const { record, data, saved, today } = useLearningRecord()
+  const { examDate, weeklyGoalMinutes } = data.settings
+  const session = loadSession()
+  const lesson = resumeLesson(data)
   const week = weekMinutes(record.days, today)
   const weak = weakFields(record.fieldResults)
+  const days = streak(record.days, today)
+  const resume = session
+    ? { to: '/quiz?resume=1', label: '演習の続き', title: `${session.title}（${session.answers.length + 1}問目から）` }
+    : lesson && {
+        to: `/learn/${lesson.fieldId}/${lesson.id}`,
+        label: Object.keys(data.lessons).length > 0 || data.lastLessonId ? '続きから学習' : '最初の単元',
+        title: lesson.title,
+      }
 
   return (
     <main className="screen">
@@ -26,77 +37,67 @@ export function HomeScreen() {
           <Bell size={22} strokeWidth={1.8} aria-hidden />
         </Link>
       </header>
-      {isSample && <SampleNote />}
+      {!saved && <SaveWarning />}
 
       <section className="hero" aria-label="学習の状況">
         <div className="hero-top">
-          {record.examDate && (
+          {examDate && examDate >= today ? (
             <h1>
               <span>試験まで</span>
               <span className="hero-days">
-                {daysBetween(today, record.examDate)}
+                {daysBetween(today, examDate)}
                 <small>日</small>
               </span>
-              <span>{formatDate(record.examDate)}</span>
+              <span>{formatDate(examDate)}</span>
+            </h1>
+          ) : (
+            <h1>
+              <span className="hero-lead">試験日を決めましょう</span>
+              <Link to="/plan" className="hero-set">
+                <CalendarDays size={18} aria-hidden />
+                試験日を設定
+              </Link>
             </h1>
           )}
           <Link to="/me" className="hero-streak">
             <Flame size={20} aria-hidden />
-            <b>{streak(record.days, today)}日</b>
-            連続学習中
+            <b>{days}日</b>
+            連続学習
           </Link>
         </div>
         <div className="hero-goal">
           <p>
             <span>今週の目標</span>
             <span>
-              {formatMinutes(week)} / {formatMinutes(record.weeklyGoalMinutes)}
-              <b>{percent(week, record.weeklyGoalMinutes)}%</b>
+              {formatMinutes(week)} / {formatMinutes(weeklyGoalMinutes)}
+              <b>{percent(week, weeklyGoalMinutes)}%</b>
             </span>
           </p>
-          <Bar value={Math.min(100, percent(week, record.weeklyGoalMinutes))} tone="light" label="今週の目標達成率" />
+          <Bar value={Math.min(100, percent(week, weeklyGoalMinutes))} tone="light" label="今週の目標達成率" />
         </div>
-        {lesson && (
-          <Link to={`/learn/${lesson.fieldId}/${lesson.id}`} className="hero-resume">
+        {resume && (
+          <Link to={resume.to} className="hero-resume">
             <span className="hero-play">
               <Play size={18} fill="currentColor" aria-hidden />
             </span>
             <span>
-              <small>続きから学習</small>
-              {lesson.title}
+              <small>{resume.label}</small>
+              {resume.title}
             </span>
             <ChevronRight size={20} aria-hidden />
           </Link>
         )}
       </section>
 
-      <Section title="今日のメニュー">
-        <div className="card list">
-          {record.todayMenu.map((m) => {
-            const Icon = m.done ? Check : menuIcons[m.kind]
-            return (
-              <Link key={m.id} to={m.to} className="row" data-done={m.done}>
-                <span className="icon-tile">
-                  <Icon size={22} strokeWidth={m.done ? 2.6 : 1.8} aria-hidden />
-                </span>
-                <span className="row-main">
-                  <span className="row-title">{m.title}</span>
-                  <span className="row-detail">
-                    {m.detail}・約{m.minutes}分{m.done && '・完了'}
-                  </span>
-                </span>
-                <ChevronRight size={18} className="row-chevron" aria-hidden />
-              </Link>
-            )
-          })}
-        </div>
+      <Section title="今日のメニュー" action={{ label: '学習計画', to: '/plan' }}>
+        {record.todayMenu.length > 0 ? <TodayMenu items={record.todayMenu} /> : <Empty>今日のメニューはありません。</Empty>}
       </Section>
 
       <Section title="学習状況" action={{ label: '詳しく見る', to: '/me' }}>
         <div className="card status-card">
           <TrackProgress progress={record.trackProgress} />
           {weak.length > 0 && (
-            <Link to={quizUrl({ field: weak[0] })} className="row status-weak">
+            <Link to={quizUrl({ field: weak[0], limit: 10 })} className="row status-weak">
               <WeakTag />
               <span className="row-main">{weak.map(fieldName).join('、')}</span>
               <span className="text-link">解く</span>

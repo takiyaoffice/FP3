@@ -3,9 +3,11 @@ import { useState } from 'react'
 import { BackBar } from '../components/Header'
 import { Bar } from '../components/ui'
 import { fieldName, terms } from '../content'
+import { useStudyTimer } from '../hooks/useStudyTimer'
 import { shuffle } from '../lib/quiz'
 
 export function FlashcardsScreen() {
+  useStudyTimer()
   const [deck] = useState(() => shuffle(terms))
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)

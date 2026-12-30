@@ -1,9 +1,10 @@
 import {
-  Calculator, ChartNoAxesColumn, CircleDot, ClipboardList, FileSearch, ListChecks, NotebookPen, RotateCcw, Shuffle, Sigma, SquareStack, Star,
+  Calculator, CalendarCheck, ChartNoAxesColumn, CircleDot, ClipboardList, FileSearch, ListChecks, NotebookPen, RotateCcw, Shuffle, Sigma, SquareStack, Star,
 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { PageTitle } from '../components/Header'
 import { IconTile, Row, Section, Segment } from '../components/ui'
+import { findQuestion } from '../content'
 import { useLearningRecord } from '../hooks/useLearningRecord'
 import { countQuestions, quizUrl, type QuizParams } from '../lib/quiz'
 import type { Track } from '../types/content'
@@ -24,8 +25,16 @@ const menus: Record<Track, { title: string; detail: string; Icon: typeof Star; p
 export function PracticeScreen() {
   const [search, setSearch] = useSearchParams()
   const track: Track = search.get('track') === 'jitsugi' ? 'jitsugi' : 'gakka'
-  const { record } = useLearningRecord()
-  const wrongIds = record.wrongQuestions.map((w) => w.questionId)
+  const { record, data } = useLearningRecord()
+  const inTrack = (id: string) => findQuestion(id)?.track === track
+  const due = record.dueQuestionIds.filter(inTrack)
+  const wrong = record.wrongQuestions.map((w) => w.questionId).filter(inTrack)
+  const favorites = data.favoriteQuestionIds.filter(inTrack)
+  const reviews = [
+    { title: '今日の復習', detail: '復習のタイミングが来た問題', Icon: CalendarCheck, ids: due },
+    { title: '間違えた問題', detail: '自動で保存された問題', Icon: RotateCcw, ids: wrong },
+    { title: 'お気に入りの問題', detail: '星を付けた問題', Icon: Star, ids: favorites },
+  ]
 
   return (
     <main className="screen">
@@ -59,8 +68,16 @@ export function PracticeScreen() {
 
       <Section title="復習する">
         <div className="card list">
-          <Row icon={<IconTile Icon={RotateCcw} />} title="間違えた問題" detail="サンプルの記録から出題" end={<span className="count">{wrongIds.length}問</span>} to={quizUrl({ ids: wrongIds, title: '間違えた問題' })} />
-          <Row icon={<IconTile Icon={Star} />} title="お気に入りの問題" detail="サンプルの記録から出題" end={<span className="count">{record.favoriteQuestionIds.length}問</span>} to={quizUrl({ ids: record.favoriteQuestionIds, title: 'お気に入り' })} />
+          {reviews.map(({ title, detail, Icon, ids }) => (
+            <Row
+              key={title}
+              icon={<IconTile Icon={Icon} />}
+              title={title}
+              detail={detail}
+              end={<span className="count">{ids.length}問</span>}
+              to={ids.length > 0 ? quizUrl({ ids, title }) : undefined}
+            />
+          ))}
         </div>
       </Section>
 

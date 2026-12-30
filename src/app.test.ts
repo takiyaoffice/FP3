@@ -4,7 +4,6 @@ import { addDays, daysBetween, weekOf } from './lib/date'
 import { buildQuiz, countQuestions, isCorrect, parseNumber, quizUrl, termQuiz } from './lib/quiz'
 import { fieldStat, streak, weekMinutes } from './lib/stats'
 import { kanaRow, searchTerms } from './lib/terms'
-import { createSampleRecord } from './sample/learningRecord'
 
 const params = (url: string) => new URLSearchParams(url.split('?')[1])
 
@@ -61,11 +60,6 @@ describe('コンテンツの整合性', () => {
   it('制度の金額が本文に直接書かれず、計算値が正しい', () => {
     const q = findQuestion('j-inherit-1')!
     expect(q.format === 'choice' && q.choices.map((c) => c.text)).toEqual(['4,200万円', '4,800万円', '5,400万円'])
-  })
-  it('サンプル記録の参照先が存在する', () => {
-    const r = createSampleRecord('2026-12-30')
-    ;[...r.wrongQuestions, ...r.reviewHistory].forEach((w) => expect(findQuestion(w.questionId)).toBeDefined())
-    r.favoriteTermIds.forEach((id) => expect(findTerm(id)).toBeDefined())
   })
 })
 

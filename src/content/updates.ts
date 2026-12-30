@@ -3,6 +3,13 @@ import type { UpdateEntry } from '../types/content'
 /** 教材・問題・制度の変更履歴。新しいものを先頭に追加し、過去の記録は消さない。 */
 export const updates: UpdateEntry[] = [
   {
+    id: 'u-2026-12-30-app',
+    date: '2026-12-30',
+    kind: 'app',
+    title: '学習の記録と計画が使えるようになりました',
+    body: '回答や学習時間が、この端末に保存されます。復習、お気に入り、試験日からの学習計画、記録のバックアップを追加しました。',
+  },
+  {
     id: 'u-2026-12-30-law',
     date: '2026-12-30',
     kind: 'law',

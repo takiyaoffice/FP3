@@ -1,26 +1,29 @@
-import { Award, Bell, CalendarDays, History, Lock, RotateCcw, Star } from 'lucide-react'
+import { Award, Bell, CalendarDays, History, Lock, RotateCcw, Save, Star } from 'lucide-react'
 import { FieldIcon } from '../components/FieldIcon'
 import { FieldAccuracy } from '../components/FieldAccuracy'
 import { PageTitle } from '../components/Header'
 import { MonthCalendar } from '../components/StudyCalendar'
 import { TrackProgress } from '../components/TrackProgress'
-import { Bar, IconTile, Row, SampleNote, Section } from '../components/ui'
+import { Bar, IconTile, Row, SaveWarning, Section } from '../components/ui'
 import { findField } from '../content'
 import { examFormats } from '../content/exam'
 import { useLearningRecord } from '../hooks/useLearningRecord'
 import { formatDate } from '../lib/date'
 import { quizUrl } from '../lib/quiz'
-import { fieldStat, percent, streak, studyDays, totalMinutes, weakFields } from '../lib/stats'
+import { badgeList } from '../lib/progress'
+import { fieldStat, percent, streak, studyDays, totalMinutes, weakFields, WEAK_RATE } from '../lib/stats'
 
 export function MyPageScreen() {
-  const { record, today, isSample } = useLearningRecord()
+  const { record, data, saved, today } = useLearningRecord()
+  const weak = weakFields(record.fieldResults)
+  const favorites = data.favoriteQuestionIds.length + data.favoriteTermIds.length
   const total = totalMinutes(record.days)
   const count = (n: number, unit = '問') => <span className="count">{n}{unit}</span>
 
   return (
     <main className="screen">
       <PageTitle title="マイページ" />
-      {isSample && <SampleNote />}
+      {!saved && <SaveWarning />}
 
       <dl className="card stats">
         <div>
@@ -48,18 +51,19 @@ export function MyPageScreen() {
       </Section>
 
       <Section title="苦手分野">
-        <div className="card list">
-          {weakFields(record.fieldResults).map((id) => (
+        {weak.length === 0 && <p className="fine">1つの分野で10問以上解くと、正答率{WEAK_RATE}%未満の分野をここに表示します。</p>}
+        {weak.length > 0 && <div className="card list">
+          {weak.map((id) => (
             <Row
               key={id}
               icon={<FieldIcon id={id} />}
               title={findField(id)!.name}
               detail={`正答率 ${fieldStat(record.fieldResults[id]).rate}%`}
               end={<span className="text-link">解く</span>}
-              to={quizUrl({ field: id })}
+              to={quizUrl({ field: id, limit: 10 })}
             />
           ))}
-        </div>
+        </div>}
       </Section>
 
       <Section title="分野別の正答率">
@@ -69,14 +73,15 @@ export function MyPageScreen() {
       <Section title="学習の記録">
         <div className="card list">
           <Row icon={<IconTile Icon={RotateCcw} />} title="間違えた問題" end={count(record.wrongQuestions.length)} to="/me/wrong" />
-          <Row icon={<IconTile Icon={Star} />} title="お気に入り" end={count(record.favoriteQuestionIds.length + record.favoriteTermIds.length, '件')} to="/me/favorites" />
+          <Row icon={<IconTile Icon={Star} />} title="お気に入り" end={count(favorites, '件')} to="/me/favorites" />
           <Row icon={<IconTile Icon={History} />} title="復習履歴" end={count(record.reviewHistory.length, '件')} to="/me/history" />
         </div>
       </Section>
 
       <Section title="模擬試験の結果">
-        <ul className="card mock-results">
-          {record.mockResults.map((m) => {
+        {data.mockResults.length === 0 && <p className="fine">模擬試験は準備中です。</p>}
+        {data.mockResults.length > 0 && <ul className="card mock-results">
+          {data.mockResults.map((m) => {
             const f = examFormats[m.track]
             const pass = m.score >= f.passScore
             return (
@@ -90,24 +95,28 @@ export function MyPageScreen() {
               </li>
             )
           })}
-        </ul>
+        </ul>}
       </Section>
 
       <Section title="達成バッジ">
         <ul className="badges">
-          {record.badges.map((b) => (
-            <li key={b.id} className="card" data-earned={b.earnedAt !== null}>
-              {b.earnedAt ? <Award size={26} strokeWidth={1.8} aria-hidden /> : <Lock size={24} strokeWidth={1.8} aria-hidden />}
-              <b>{b.title}</b>
-              <small>{b.earnedAt ? `${formatDate(b.earnedAt, false)} 達成` : b.condition}</small>
-            </li>
-          ))}
+          {badgeList.map((b) => {
+            const date = data.badges[b.id]
+            return (
+              <li key={b.id} className="card" data-earned={Boolean(date)}>
+                {date ? <Award size={26} strokeWidth={1.8} aria-hidden /> : <Lock size={24} strokeWidth={1.8} aria-hidden />}
+                <b>{b.title}</b>
+                <small>{date ? `${formatDate(date, false)} 達成` : b.condition}</small>
+              </li>
+            )
+          })}
         </ul>
       </Section>
 
       <Section title="設定・お知らせ">
         <div className="card list">
-          <Row icon={<IconTile Icon={CalendarDays} />} title="試験日と学習計画" detail="試験日から逆算して計画を作成" />
+          <Row icon={<IconTile Icon={CalendarDays} />} title="試験日と学習計画" detail={data.settings.examDate ? `試験日 ${formatDate(data.settings.examDate)}` : '試験日から逆算して計画を作成'} to="/plan" />
+          <Row icon={<IconTile Icon={Save} />} title="記録のバックアップ" detail="控えを取る、控えから戻す" to="/me/backup" />
           <Row icon={<IconTile Icon={Bell} />} title="更新情報と制度データ" detail="教材の更新、法改正の対応状況" to="/updates" />
         </div>
       </Section>

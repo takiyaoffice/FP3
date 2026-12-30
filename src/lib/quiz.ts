@@ -62,6 +62,8 @@ export interface QuizParams {
   ids?: string[]
   title?: string
   source?: 'terms'
+  /** 理解度チェックの対象の単元。最後まで解くと完了になる */
+  lesson?: string
 }
 
 export function quizUrl(p: QuizParams): string {

@@ -1,4 +1,4 @@
-/** 学習記録から画面に出す数値を求める純粋関数。サンプルでも実データでも同じものを使う。 */
+/** 学習記録から画面に出す数値を求める純粋関数。 */
 import type { FieldId } from '../types/content'
 import type { LearningRecord } from '../types/learning'
 import { addDays, weekOf } from './date'

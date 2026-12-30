@@ -12,7 +12,7 @@ export function FieldAccuracy({ results }: { results: LearningRecord['fieldResul
         const { answered, rate, weak } = fieldStat(results[f.id])
         return (
           <li key={f.id}>
-            <Link to={quizUrl({ field: f.id })} aria-label={`${f.name} 正答率 ${rate ?? 0}% 問題を解く`}>
+            <Link to={quizUrl({ field: f.id, limit: 10 })} aria-label={`${f.name} 正答率 ${rate ?? 0}% 問題を解く`}>
               <span className="accuracy-head">
                 <span>{f.shortName}</span>
                 {weak && <WeakTag />}

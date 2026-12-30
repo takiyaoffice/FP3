@@ -14,7 +14,7 @@ export function TermScreen() {
   return (
     <main className="screen">
       <BackBar title="用語集" parent="/glossary">
-        <FavoriteButton />
+        <FavoriteButton kind="term" id={term.id} />
       </BackBar>
       <div className="term-head">
         <p>{term.reading}</p>

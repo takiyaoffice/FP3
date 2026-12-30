@@ -1,4 +1,4 @@
-import { ChevronRight, FlaskConical, TriangleAlert, type LucideIcon } from 'lucide-react'
+import { ChevronRight, TriangleAlert, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -39,7 +39,7 @@ export function Segment<T extends string>({ options, value, onChange, label }: {
   )
 }
 
-/** 一覧の1行。to がなければ「準備中」として押せない行になる。 */
+/** 一覧の1行。to がなければ押せない行になり、end もなければ「準備中」と表示する。 */
 export function Row({ icon, title, detail, end, to }: { icon?: ReactNode; title: string; detail?: ReactNode; end?: ReactNode; to?: string }) {
   const body = (
     <>
@@ -48,7 +48,7 @@ export function Row({ icon, title, detail, end, to }: { icon?: ReactNode; title:
         <span className="row-title">{title}</span>
         {detail && <span className="row-detail">{detail}</span>}
       </span>
-      {to ? end : <SoonTag />}
+      {end ?? (!to && <SoonTag />)}
       {to && <ChevronRight size={18} className="row-chevron" aria-hidden />}
     </>
   )
@@ -78,11 +78,10 @@ export const WeakTag = () => (
   </span>
 )
 
-export function SampleNote() {
+export function SaveWarning() {
   return (
-    <p className="sample-note">
-      <FlaskConical size={16} aria-hidden />
-      学習記録はサンプルです（保存機能は準備中）
+    <p className="notice" role="alert">
+      この端末に学習記録を保存できません。プライベートブラウズを解除するか、空き容量を確認してください。
     </p>
   )
 }
