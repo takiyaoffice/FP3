@@ -1,6 +1,6 @@
 /** 試験日から逆算した学習計画 */
 import { findQuestion, lessons, questions } from '../content'
-import type { Lesson } from '../types/content'
+import type { Lesson, Track } from '../types/content'
 import type { DayPlan, PlanItem, StudyData } from '../types/learning'
 import { addDays, daysBetween } from './date'
 import { isItemDone } from './progress'
@@ -60,6 +60,15 @@ function pickQuestions(data: StudyData, today: string): string[] {
     .map((q) => q.id)
 }
 
+/** 仕上げの期間は、2日おきに学科と実技の模擬試験を交互にすすめる */
+function pickMock(data: StudyData, today: string): Track | null {
+  const exam = activeExam(data, today)
+  if (!exam || exam === today || today < phases(data.settings.planStart ?? today, exam).finalStart) return null
+  const last = data.mockResults[0]
+  if (last && daysBetween(last.date, today) < 2) return null
+  return last?.track === 'gakka' ? 'jitsugi' : 'gakka'
+}
+
 export function makePlan(data: StudyData, today: string): DayPlan {
   const due = Object.entries(data.questions)
     .filter(([id, s]) => s.review && s.review.on <= today && findQuestion(id))
@@ -74,9 +83,11 @@ export function makePlan(data: StudyData, today: string): DayPlan {
   const count = Math.min(MAX_LESSONS_PER_DAY, lessonsPerDay(data, today))
   const next = lessons.filter((l) => !data.lessons[l.id]).slice(0, count)
   const quiz = pickQuestions(data, today)
+  const mock = pickMock(data, today)
   const items: PlanItem[] = [
     ...(due.length > 0 ? [{ kind: 'review' as const, ids: due }] : []),
     ...next.map((l) => ({ kind: 'lesson' as const, ids: [l.id], ...(unfinished.has(l.id) && { carried: true }) })),
+    ...(mock ? [{ kind: 'mock' as const, ids: [mock] }] : []),
     ...(quiz.length > 0 ? [{ kind: 'quiz' as const, ids: quiz }] : []),
   ]
   return { date: today, items }

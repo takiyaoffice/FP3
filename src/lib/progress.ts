@@ -1,4 +1,5 @@
 /** 学習記録の更新と集計。保存先や画面には依存しない純粋関数だけを置く。 */
+import { examFormats } from '../content/exam'
 import { fields, findLesson, findQuestion, lessons, questions } from '../content'
 import type { FieldId, Track } from '../types/content'
 import type { LearningRecord, MenuItem, PlanItem, StudyData } from '../types/learning'
@@ -73,6 +74,7 @@ export const studyDaysOf = (days: StudyData['days']) =>
 
 export function isItemDone(item: PlanItem, data: StudyData, planDate: string): boolean {
   if (item.kind === 'lesson') return Boolean(data.lessons[item.ids[0]])
+  if (item.kind === 'mock') return data.mockResults.some((r) => r.date === planDate && r.track === item.ids[0])
   return item.ids.every((id) => (data.questions[id]?.lastAt ?? '') >= planDate)
 }
 
@@ -84,6 +86,10 @@ function toMenuItem(item: PlanItem, data: StudyData, planDate: string): MenuItem
     const lesson = findLesson(item.ids[0])
     if (!lesson) return null
     return { id, kind: 'lesson', done, title: lesson.title, detail: `教材・約${lesson.minutes}分${suffix}`, to: `/learn/${lesson.fieldId}/${lesson.id}` }
+  }
+  if (item.kind === 'mock') {
+    const exam = examFormats[item.ids[0] as Track]
+    return exam ? { id, kind: 'mock', done, title: `${exam.name}模擬試験`, detail: `${exam.questions}問・${exam.minutes}分`, to: '/practice/mock' } : null
   }
   // 途中まで解いてあれば、残りだけを出題する。終わっていれば全部を解き直せる
   const left = item.ids.filter((q) => (data.questions[q]?.lastAt ?? '') < planDate)
@@ -135,6 +141,7 @@ export const badgeList: { id: string; title: string; condition: string; earned: 
   { id: 'streak3', title: '3日連続', condition: '3日続けて学習', earned: (d, t) => streak(studyDaysOf(d.days), t) >= 3 },
   { id: 'streak7', title: '7日連続', condition: '7日続けて学習', earned: (d, t) => streak(studyDaysOf(d.days), t) >= 7 },
   { id: 'answers100', title: '100問', condition: '合計100問に回答', earned: (d) => Object.values(d.questions).reduce((s, q) => s + q.answered, 0) >= 100 },
+  { id: 'mock', title: '模試で合格点', condition: '模擬試験で合格基準に到達', earned: (d) => d.mockResults.some((r) => r.score >= examFormats[r.track].passScore) },
   { id: 'field', title: '分野を修了', condition: '1つの分野の全単元を完了', earned: (d) => fields.some((f) => f.units.every((u) => u.lessonId && d.lessons[u.lessonId])) },
   { id: 'all', title: '全単元を修了', condition: '30単元をすべて完了', earned: (d) => lessons.every((l) => d.lessons[l.id]) },
 ]

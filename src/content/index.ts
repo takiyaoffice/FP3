@@ -2,6 +2,7 @@
 import { regulationKeysIn, resolveTokens } from '../lib/tokens'
 import type { FieldId } from '../types/content'
 import { fields } from './fields'
+import { formulaSource } from './formulas'
 import { lessonSource } from './lessons'
 import { questionSource } from './questions'
 import { termSource } from './terms'
@@ -10,6 +11,7 @@ export { fields }
 export const lessons = resolveTokens(lessonSource)
 export const questions = resolveTokens(questionSource)
 export const terms = resolveTokens(termSource)
+export const formulas = resolveTokens(formulaSource)
 
 const regulationKeysByQuestion = new Map(questionSource.map((q) => [q.id, regulationKeysIn(q)]))
 export const regulationKeysOf = (questionId: string) => regulationKeysByQuestion.get(questionId) ?? []

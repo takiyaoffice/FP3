@@ -4,8 +4,10 @@ import { TodayMenu } from '../components/TodayMenu'
 import { TrackProgress } from '../components/TrackProgress'
 import { Bar, Empty, SaveWarning, Section, WeakTag } from '../components/ui'
 import { fieldName } from '../content'
+import { examFormats } from '../content/exam'
 import { useLearningRecord } from '../hooks/useLearningRecord'
 import { daysBetween, formatDate, formatMinutes } from '../lib/date'
+import { loadMock } from '../lib/mock'
 import { resumeLesson } from '../lib/progress'
 import { quizUrl } from '../lib/quiz'
 import { loadSession } from '../lib/session'
@@ -19,7 +21,10 @@ export function HomeScreen() {
   const week = weekMinutes(record.days, today)
   const weak = weakFields(record.fieldResults)
   const days = streak(record.days, today)
-  const resume = session
+  const mock = loadMock()
+  const resume = mock
+    ? { to: '/mock', label: '模擬試験の途中', title: `${examFormats[mock.track].name}（${mock.answers.filter((a) => a !== null).length}問回答済み）` }
+    : session
     ? { to: '/quiz?resume=1', label: '演習の続き', title: `${session.title}（${session.answers.length + 1}問目から）` }
     : lesson && {
         to: `/learn/${lesson.fieldId}/${lesson.id}`,

@@ -90,6 +90,18 @@ export interface Term {
   examPoint: string
 }
 
+/** 重要公式。questionIds は、その公式を使う練習問題 */
+export interface Formula {
+  id: string
+  fieldId: FieldId
+  name: string
+  formula: string
+  use: string
+  /** 計算例の手順 */
+  steps: string[]
+  questionIds: string[]
+}
+
 /** 改正の可能性がある制度の値。教材・問題からは {{key}} で参照する。 */
 export interface Regulation {
   key: string

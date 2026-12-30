@@ -1,3 +1,4 @@
+import type { Answer } from '../lib/quiz'
 import type { FieldId, Track } from './content'
 
 /**
@@ -22,7 +23,8 @@ export interface StudyData {
   favoriteQuestionIds: string[]
   favoriteTermIds: string[]
   plan: DayPlan | null
-  mockResults: { date: string; track: Track; score: number }[]
+  /** 新しい順の模擬試験の結果 */
+  mockResults: MockResult[]
   /** バッジID → 達成日 */
   badges: Record<string, string>
 }
@@ -36,11 +38,22 @@ export interface QuestionState {
 }
 
 export interface PlanItem {
-  kind: 'lesson' | 'quiz' | 'review'
-  /** lesson は単元ID1つ、それ以外は問題IDの一覧 */
+  kind: 'lesson' | 'quiz' | 'review' | 'mock'
+  /** lesson は単元ID1つ、mock は試験の種類1つ、それ以外は問題IDの一覧 */
   ids: string[]
   /** 前回の計画でやり残したもの */
   carried?: boolean
+}
+
+export interface MockResult {
+  /** 開始した時刻。結果を区別するIDを兼ねる */
+  at: number
+  date: string
+  track: Track
+  score: number
+  seconds: number
+  /** answer が null のものは未回答 */
+  items: { id: string; answer: Answer | null; correct: boolean }[]
 }
 
 export interface DayPlan {

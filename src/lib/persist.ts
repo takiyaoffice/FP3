@@ -30,7 +30,7 @@ export function parseData(json: string): StudyData | null {
   const isQuestion = (v: unknown): v is StudyData['questions'][string] =>
     isObject(v) && isCount(v.answered) && isCount(v.correct) && isDate(v.lastAt) &&
     (v.review === undefined || (isObject(v.review) && isCount(v.review.stage) && isDate(v.review.on)))
-  const isItem = (v: unknown) => isObject(v) && ['lesson', 'quiz', 'review'].includes(v.kind as string) && strings(v.ids).length > 0
+  const isItem = (v: unknown) => isObject(v) && ['lesson', 'quiz', 'review', 'mock'].includes(v.kind as string) && strings(v.ids).length > 0
   const plan = raw.plan
   return {
     ...base,
@@ -50,7 +50,7 @@ export function parseData(json: string): StudyData | null {
     favoriteTermIds: strings(raw.favoriteTermIds),
     plan: isObject(plan) && isDate(plan.date) && Array.isArray(plan.items) && plan.items.every(isItem) ? (plan as unknown as StudyData['plan']) : null,
     mockResults: Array.isArray(raw.mockResults)
-      ? (raw.mockResults.filter((m) => isObject(m) && isDate(m.date) && (m.track === 'gakka' || m.track === 'jitsugi') && isCount(m.score)) as StudyData['mockResults'])
+      ? (raw.mockResults.filter((m) => isObject(m) && isDate(m.date) && (m.track === 'gakka' || m.track === 'jitsugi') && isCount(m.score) && isCount(m.at) && isCount(m.seconds) && Array.isArray(m.items) && m.items.every((i) => isObject(i) && typeof i.id === 'string' && typeof i.correct === 'boolean')) as StudyData['mockResults'])
       : [],
     badges: pick(raw.badges, isDate),
   }

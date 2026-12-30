@@ -52,6 +52,7 @@ describe('コンテンツの整合性', () => {
     const text = (id: string) => { const q = findQuestion(id)!; return q.format === 'choice' ? q.choices[q.answerIndex].text : '' }
     expect([text('g-tax-3'), text('j-tax-1'), text('j-estate-3'), text('j-inherit-3'), text('j-inherit-4'), text('j-life-6'), text('g-inherit-11')])
       .toEqual(['1,500万円', '20万円', '1,200万円', '4,600万円', '50万円', '24%', '1,500万円'])
+    expect(['j-tax-3', 'j-tax-4', 'j-risk-4', 'j-asset-9', 'j-inherit-5', 'j-inherit-6'].map(text)).toEqual(['250万円', '25万円', '1,000万円', '360万円', '500万円', '1,200万円'])
   })
   it('制度データの埋め込みが残っていない', () => {
     expect(JSON.stringify([lessons, questions, terms])).not.toContain('{{')

@@ -5,6 +5,7 @@ import { SaveWarning, Section } from '../components/ui'
 import { useLearningRecord } from '../hooks/useLearningRecord'
 import { parseData } from '../lib/persist'
 import { studyDaysOf } from '../lib/progress'
+import { saveMock } from '../lib/mock'
 import { saveSession } from '../lib/session'
 import { ensurePlan, resetData, updateData } from '../lib/store'
 import type { StudyData } from '../types/learning'
@@ -100,6 +101,7 @@ export function BackupScreen() {
                   updateData(() => incoming)
                   ensurePlan()
                   saveSession(null)
+                  saveMock(null)
                   setIncoming(null)
                   setText('')
                   toast('記録を戻しました')
@@ -127,6 +129,7 @@ export function BackupScreen() {
                 onClick={() => {
                   resetData()
                   saveSession(null)
+                  saveMock(null)
                   setConfirmReset(false)
                   toast('記録を消しました')
                 }}

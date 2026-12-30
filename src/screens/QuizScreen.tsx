@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AnswerArea } from '../components/AnswerArea'
 import { FavoriteButton } from '../components/FavoriteButton'
+import { QuestionBody } from '../components/QuestionBody'
 import { Feedback } from '../components/Feedback'
 import { BackBar, useBack } from '../components/Header'
 import { Bar, Empty } from '../components/ui'
-import { fieldName, findQuestion } from '../content'
-import { buildQuiz, isCorrect, jitsugiKindName, type Answer } from '../lib/quiz'
+import { findQuestion } from '../content'
+import { buildQuiz, isCorrect, type Answer } from '../lib/quiz'
 import { useStudyTimer } from '../hooks/useStudyTimer'
 import { completeLesson, recordAnswer } from '../lib/progress'
 import { loadSession, saveSession } from '../lib/session'
@@ -89,27 +90,7 @@ function QuizSession({ params }: { params: URLSearchParams }) {
       </div>
 
       <article key={q.id}>
-        <p className="quiz-meta">
-          {fieldName(q.fieldId)}
-          {q.track === 'jitsugi' && `・${jitsugiKindName[q.kind]}`}
-        </p>
-        <h2 className="quiz-text">{q.text}</h2>
-        {q.material && (
-          <div className="material">
-            <h3>{q.material.title}</h3>
-            <table>
-              <tbody>
-                {q.material.rows.map(([k, v]) => (
-                  <tr key={k}>
-                    <th scope="row">{k}</th>
-                    <td>{v}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {q.material.note && <p>※ {q.material.note}</p>}
-          </div>
-        )}
+        <QuestionBody question={q} />
         <AnswerArea question={q} answer={answer} onAnswer={submit} />
         <div ref={feedbackRef} className="feedback-anchor">
           {answer !== null && <Feedback question={q} correct={isCorrect(q, answer)} />}

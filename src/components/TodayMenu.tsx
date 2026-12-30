@@ -1,8 +1,8 @@
-import { BookOpen, Check, ChevronRight, PencilLine, RotateCcw } from 'lucide-react'
+import { BookOpen, Check, ChevronRight, ClipboardCheck, PencilLine, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { MenuItem } from '../types/learning'
 
-const icons = { lesson: BookOpen, quiz: PencilLine, review: RotateCcw }
+const icons = { lesson: BookOpen, quiz: PencilLine, review: RotateCcw, mock: ClipboardCheck }
 
 export function TodayMenu({ items }: { items: MenuItem[] }) {
   return (

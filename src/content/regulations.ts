@@ -18,6 +18,11 @@ const homeSale = 3000
 const medicalFloor = 10
 const earlyRate = 0.4
 const lateRate = 0.7
+const quakeRange = [30, 50]
+const nisaTsumitate = 120
+const nisaGrowth = 240
+const oneTimeSpecial = 50
+const landRate = 80
 
 const nta = (no: string, title: string, path: string) => ({
   name: `国税庁 No.${no} ${title}`,
@@ -41,7 +46,7 @@ export const regulations: Regulation[] = [
   // ライフプランニング
   reg('pension.premium', '国民年金の保険料（令和8年度・月額）', '17,920円', pension2026),
   reg('pension.full', '老齢基礎年金の満額（令和8年度・年額）', '847,300円', pension2026),
-  reg('pension.qualify', '老齢基礎年金の受給資格期間', '10年', { name: '日本年金機構 老齢年金ガイド', url: 'https://www.nenkin.go.jp/service/pamphlet/kyufu.files/LK03.pdf' }, false),
+  reg('pension.qualify', '老齢基礎年金の受給資格期間', '10年', { name: '日本年金機構 老齢基礎年金の受給要件', url: 'https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/jukyu-yoken/20150401-02.html' }),
   reg('pension.early', '年金の繰上げによる減額率（1ヵ月あたり）', `${earlyRate}%`, { name: '日本年金機構 年金の繰上げ受給', url: 'https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-01.html' }),
   reg('pension.late', '年金の繰下げによる増額率（1ヵ月あたり）', `${lateRate}%`, { name: '日本年金機構 年金の繰下げ受給', url: 'https://www.nenkin.go.jp/service/jukyu/seido/roureinenkin/kuriage-kurisage/20140421-02.html' }),
   reg('health.sick', '傷病手当金の支給期間', '通算1年6ヵ月', { name: '協会けんぽ 傷病手当金', url: 'https://kyoukaikenpo.or.jp/g7/cat710/sb3160/sb3170/sbb31710/1950-271' }),
@@ -50,8 +55,8 @@ export const regulations: Regulation[] = [
   reg('job.wait', '雇用保険 基本手当の待期期間', '7日間', { name: '厚生労働省 給付制限の見直し', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000160564_00045.html' }),
   reg('job.restrict', '自己都合退職の給付制限（原則）', '1ヵ月', { name: '厚生労働省 給付制限の見直し', url: 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000160564_00045.html' }),
   // リスク管理
-  reg('insurer.rate', '生命保険会社の破綻時に補償される責任準備金等の割合（原則）', '90%', { name: '生命保険契約者保護機構', url: 'https://www.seihohogo.jp/' }, false),
-  reg('quake.range', '地震保険の保険金額（主契約の火災保険に対する割合）', '30%〜50%', quake),
+  reg('insurer.rate', '生命保険会社の破綻時に補償される責任準備金等の割合（原則）', '90%', { name: '生命保険契約者保護機構 破綻時の補償内容', url: 'https://www.seihohogo.jp/qa/qa12.html' }),
+  reg('quake.range', '地震保険の保険金額（主契約の火災保険に対する割合）', `${quakeRange[0]}%〜${quakeRange[1]}%`, quake),
   reg('quake.building', '地震保険の上限（居住用建物）', man(5000), quake),
   reg('quake.contents', '地震保険の上限（家財）', man(1000), quake),
   reg('jibai.death', '自賠責保険の限度額（死亡・被害者1人あたり）', man(3000), jibai),
@@ -60,22 +65,22 @@ export const regulations: Regulation[] = [
   reg('deduct.quake', '地震保険料控除の上限（所得税）', man(5), kurashi),
   // 金融資産運用
   reg('deposit.limit', '預金保険で保護される元本の上限（1金融機関・預金者1人あたり）', man(1000), { name: '金融庁 預金保険制度', url: 'https://www.fsa.go.jp/policy/payoff/' }),
-  reg('investor.limit', '日本投資者保護基金の補償上限（顧客1人あたり）', man(1000), { name: '日本投資者保護基金', url: 'https://jipf.or.jp/' }, false),
-  reg('nisa.tsumitate', 'NISA つみたて投資枠（年間）', man(120), nisa),
-  reg('nisa.growth', 'NISA 成長投資枠（年間）', man(240), nisa),
+  reg('investor.limit', '日本投資者保護基金の補償上限（顧客1人あたり）', man(1000), { name: '日本投資者保護基金 基金について', url: 'https://jipf.or.jp/about/' }),
+  reg('nisa.tsumitate', 'NISA つみたて投資枠（年間）', man(nisaTsumitate), nisa),
+  reg('nisa.growth', 'NISA 成長投資枠（年間）', man(nisaGrowth), nisa),
   reg('nisa.total', 'NISA 非課税保有限度額', man(1800), nisa),
   reg('nisa.growthTotal', 'NISA 非課税保有限度額のうち成長投資枠', man(1200), nisa),
   reg('securities.tax', '上場株式の配当・譲渡益などの税率', '20.315%', { name: '国税庁 株式・配当・利子と税', url: 'https://www.nta.go.jp/publication/pamph/koho/kurashi/html/04_5.htm' }),
   // タックスプランニング
   reg('retire.short', '退職所得控除（勤続20年以下の部分・1年あたり）', man(retireShort), { name: '国税庁 退職金と税', url: 'https://www.nta.go.jp/publication/pamph/koho/kurashi/html/02_3.htm' }),
   reg('retire.long', '退職所得控除（勤続20年を超える部分・1年あたり）', man(retireLong), { name: '国税庁 退職金と税', url: 'https://www.nta.go.jp/publication/pamph/koho/kurashi/html/02_3.htm' }),
-  reg('onetime.special', '一時所得の特別控除', man(50), { name: '国税庁 No.1490 一時所得', url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1490qa.htm' }),
+  reg('onetime.special', '一時所得の特別控除', man(oneTimeSpecial), { name: '国税庁 No.1490 一時所得', url: 'https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1490qa.htm' }),
   reg('medical.floor', '医療費控除で差し引く金額（総所得金額等200万円以上の人）', man(medicalFloor), kurashi),
   reg('medical.max', '医療費控除の上限', man(200), kurashi),
   reg('filing.salary', '給与収入による確定申告の要否の基準', man(2000), nta('1900', '給与所得者で確定申告が必要な人', 'shotoku')),
   reg('filing.other', '給与・退職以外の所得による確定申告の要否の基準', man(20), nta('1900', '給与所得者で確定申告が必要な人', 'shotoku')),
-  reg('filing.period', '所得税の確定申告期間', '翌年2月16日から3月15日まで', kurashi, false),
-  reg('blue.max', '青色申告特別控除の上限', man(65), kurashi, false),
+  reg('filing.period', '所得税の確定申告期間', '翌年2月16日から3月15日まで', nta('2020', '確定申告', 'shotoku')),
+  reg('blue.max', '青色申告特別控除の上限', man(65), nta('2072', '青色申告特別控除', 'shotoku')),
   // 不動産
   reg('fixed.rate', '固定資産税の標準税率', '1.4%', fixedTax),
   reg('fixed.small', '小規模住宅用地の固定資産税の課税標準（200㎡以下の部分）', '6分の1', fixedTax),
@@ -88,7 +93,7 @@ export const regulations: Regulation[] = [
   reg('inheritance.insurance', '死亡保険金の非課税限度額（法定相続人1人あたり）', man(insuranceExemption), nta('4114', '死亡保険金', 'sozoku')),
   reg('inheritance.spouse', '配偶者の税額軽減の基準額', man(16000), nta('4158', '配偶者の税額の軽減', 'sozoku')),
   reg('inheritance.landArea', '小規模宅地等の特例（特定居住用宅地等の限度面積）', '330㎡', nta('4124', '小規模宅地等の特例', 'sozoku')),
-  reg('inheritance.landRate', '小規模宅地等の特例（特定居住用宅地等の減額割合）', '80%', nta('4124', '小規模宅地等の特例', 'sozoku')),
+  reg('inheritance.landRate', '小規模宅地等の特例（特定居住用宅地等の減額割合）', `${landRate}%`, nta('4124', '小規模宅地等の特例', 'sozoku')),
   reg('inheritance.registry', '相続登記の申請期限（取得を知った日から）', '3年以内', { name: '法務省 相続登記の申請義務化', url: 'https://www.moj.go.jp/MINJI/minji05_00599.html' }),
   reg('gift.basic', '贈与税の基礎控除（受贈者1人・年間）', man(giftBasic), nta('4402', '贈与税がかかる場合', 'zoyo')),
   reg('gift.settlement', '相続時精算課税の特別控除（累計）', man(2500), giftGuide),
@@ -103,6 +108,15 @@ const derived: Record<string, { value: string; from: string[] }> = {
   ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`inheritance.deduction${n}`, { value: man(deduction(n)), from: inheritanceKeys }])),
   'inheritance.insurance2': { value: man(insuranceExemption * 2), from: ['inheritance.insurance'] },
   'inheritance.insurance3': { value: man(insuranceExemption * 3), from: ['inheritance.insurance'] },
+  /** 死亡保険金2,000万円・法定相続人3人の課税対象額 */
+  'inheritance.insuranceTaxed': { value: man(2000 - insuranceExemption * 3), from: ['inheritance.insurance'] },
+  /** 評価額6,000万円の自宅の敷地 */
+  'inheritance.landCut': { value: man((6000 * landRate) / 100), from: ['inheritance.landRate'] },
+  'inheritance.landAfter': { value: man((6000 * (100 - landRate)) / 100), from: ['inheritance.landRate'] },
+  /** 火災保険金額2,000万円に付ける地震保険 */
+  'quake.min2000': { value: man((2000 * quakeRange[0]) / 100), from: ['quake.range'] },
+  'quake.max2000': { value: man((2000 * quakeRange[1]) / 100), from: ['quake.range'] },
+  'nisa.year': { value: man(nisaTsumitate + nisaGrowth), from: ['nisa.tsumitate', 'nisa.growth'] },
   /** 課税価格1億円・法定相続人4人／3人の課税遺産総額 */
   'inheritance.taxable4': { value: man(10000 - deduction(4)), from: inheritanceKeys },
   'inheritance.taxable3': { value: man(10000 - deduction(3)), from: inheritanceKeys },
@@ -110,6 +124,12 @@ const derived: Record<string, { value: string; from: string[] }> = {
   'gift.taxable160': { value: man(160 - giftBasic), from: ['gift.basic'] },
   'retire.years20': { value: man(retireShort * 20), from: ['retire.short'] },
   'retire.years30': { value: man(retireShort * 20 + retireLong * 10), from: ['retire.short', 'retire.long'] },
+  /** 退職金2,000万円・勤続30年 */
+  'retire.noHalf': { value: man(2000 - retireShort * 20 - retireLong * 10), from: ['retire.short', 'retire.long'] },
+  'retire.income': { value: man((2000 - retireShort * 20 - retireLong * 10) / 2), from: ['retire.short', 'retire.long'] },
+  /** 差益100万円の一時所得 */
+  'onetime.before': { value: man(100 - oneTimeSpecial), from: ['onetime.special'] },
+  'onetime.half': { value: man((100 - oneTimeSpecial) / 2), from: ['onetime.special'] },
   'retire.wrongShort30': { value: man(retireShort * 30), from: ['retire.short'] },
   'retire.wrongLong30': { value: man(retireLong * 30), from: ['retire.long'] },
   /** 医療費35万円・補填5万円 */

@@ -1,17 +1,17 @@
-import { Award, Bell, CalendarDays, History, Lock, RotateCcw, Save, Star } from 'lucide-react'
+import { Award, Bell, CalendarDays, ClipboardCheck, History, Lock, RotateCcw, Save, Star } from 'lucide-react'
 import { FieldIcon } from '../components/FieldIcon'
 import { FieldAccuracy } from '../components/FieldAccuracy'
 import { PageTitle } from '../components/Header'
+import { MockResults } from '../components/MockResults'
 import { MonthCalendar } from '../components/StudyCalendar'
 import { TrackProgress } from '../components/TrackProgress'
-import { Bar, IconTile, Row, SaveWarning, Section } from '../components/ui'
+import { IconTile, Row, SaveWarning, Section } from '../components/ui'
 import { findField } from '../content'
-import { examFormats } from '../content/exam'
 import { useLearningRecord } from '../hooks/useLearningRecord'
 import { formatDate } from '../lib/date'
 import { quizUrl } from '../lib/quiz'
 import { badgeList } from '../lib/progress'
-import { fieldStat, percent, streak, studyDays, totalMinutes, weakFields, WEAK_RATE } from '../lib/stats'
+import { fieldStat, streak, studyDays, totalMinutes, weakFields, WEAK_RATE } from '../lib/stats'
 
 export function MyPageScreen() {
   const { record, data, saved, today } = useLearningRecord()
@@ -66,7 +66,7 @@ export function MyPageScreen() {
         </div>}
       </Section>
 
-      <Section title="分野別の正答率">
+      <Section title="分野別の正答率" action={{ label: '成績分析', to: '/me/analysis' }}>
         <FieldAccuracy results={record.fieldResults} />
       </Section>
 
@@ -79,23 +79,13 @@ export function MyPageScreen() {
       </Section>
 
       <Section title="模擬試験の結果">
-        {data.mockResults.length === 0 && <p className="fine">模擬試験は準備中です。</p>}
-        {data.mockResults.length > 0 && <ul className="card mock-results">
-          {data.mockResults.map((m) => {
-            const f = examFormats[m.track]
-            const pass = m.score >= f.passScore
-            return (
-              <li key={m.date + m.track}>
-                <p>
-                  <span>{f.name}<small>{formatDate(m.date)}</small></span>
-                  <b>{m.score}<small> / {f.fullScore}点</small></b>
-                </p>
-                <Bar value={percent(m.score, f.fullScore)} label={`${f.name}の得点`} />
-                <p className="row-detail">{pass ? '合格基準に到達' : `合格基準の${f.passScore}点まで、あと${f.passScore - m.score}点`}</p>
-              </li>
-            )
-          })}
-        </ul>}
+        {data.mockResults.length === 0 ? (
+          <div className="card list">
+            <Row icon={<IconTile Icon={ClipboardCheck} />} title="模擬試験に挑戦する" detail="本番と同じ問題数・制限時間" to="/practice/mock" />
+          </div>
+        ) : (
+          <MockResults results={data.mockResults.slice(0, 2)} />
+        )}
       </Section>
 
       <Section title="達成バッジ">

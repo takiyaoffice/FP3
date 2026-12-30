@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { findQuestion, lessons, questions } from './content'
+import { findQuestion, formulas, lessons, questions } from './content'
+import { examFormats } from './content/exam'
+import { weakLessons, weeklyAccuracy } from './lib/analysis'
+import { applyMock, buildMock, gradeMock, mockFieldResults, passed, startMock } from './lib/mock'
+import type { Answer } from './lib/quiz'
 import { addDays, daysBetween } from './lib/date'
 import { loadData, parseData, saveData } from './lib/persist'
 import { lessonSchedule, makePlan, phases, setExamDate } from './lib/plan'
@@ -131,5 +135,58 @@ describe('保存と復元', () => {
     s.setItem('fp3.study', '{壊れた')
     expect(loadData(s, day(1))).toEqual(sample)
     expect(s.getItem('fp3.study.broken')).toBe('{壊れた')
+  })
+})
+
+describe('模擬試験と分析', () => {
+  const right = (id: string): Answer => { const q = findQuestion(id)!; return q.format === 'choice' ? q.answerIndex : q.format === 'truefalse' ? q.answer : String(q.answer) }
+  it('本番と同じ問題数・構成で、全分野から重複なく出題する', () => {
+    for (let n = 0; n < 20; n++)
+      for (const track of ['gakka', 'jitsugi'] as const) {
+        const qs = buildMock(track, []).map((id) => findQuestion(id)!)
+        expect(new Set(qs.map((q) => q.id)).size).toBe(examFormats[track].questions)
+        expect(qs.every((q) => q.track === track && q.format !== 'numeric')).toBe(true)
+        expect(new Set(qs.map((q) => q.fieldId)).size).toBe(6)
+        if (track === 'gakka') expect(qs.map((q) => q.format)).toEqual([...Array(30).fill('truefalse'), ...Array(30).fill('choice')])
+      }
+  })
+  it('実技は、前回と同じ問題が続けて出ない', () => {
+    const first = buildMock('jitsugi', [])
+    expect(buildMock('jitsugi', first).filter((id) => first.includes(id))).toEqual([])
+  })
+  it('配点どおりに採点し、二重に記録しない。未回答は学習記録に入れない', () => {
+    const s = startMock('jitsugi', emptyData(), 1000)
+    s.answers = s.ids.map((id, i) => (i < 12 ? right(id) : i < 15 ? 99 : null))
+    const r = gradeMock(s, 1000 + 1800_000, T)
+    expect([r.score, r.seconds, passed(r)]).toEqual([60, 1800, true])
+    expect(gradeMock(s, s.endsAt + 999_999, T).seconds).toBe(3600)
+    const d = applyMock(emptyData(), r, T)
+    expect(d.history).toHaveLength(15)
+    expect(buildRecord(d, T).wrongQuestions).toHaveLength(3)
+    expect(applyMock(d, r, T)).toBe(d)
+    expect(parseData(JSON.stringify(d))).toEqual(d)
+    expect(Object.values(mockFieldResults(r)).reduce((n, f) => n + f.answered, 0)).toBe(20)
+    expect(awardBadges(d, T).badges.mock).toBe(T)
+  })
+  it('仕上げの期間に、学科と実技の模擬試験を交互にすすめる', () => {
+    let d = setExamDate(emptyData(), day(30), T)
+    const { finalStart } = phases(T, day(30))
+    const mockOf = (t: string) => makePlan(d, t).items.find((i) => i.kind === 'mock')?.ids[0]
+    expect(mockOf(T)).toBeUndefined()
+    expect(mockOf(finalStart)).toBe('gakka')
+    d = applyMock(d, gradeMock(startMock('gakka', d, 1), 2, finalStart), finalStart)
+    expect(mockOf(addDays(finalStart, 1))).toBeUndefined()
+    expect(mockOf(addDays(finalStart, 2))).toBe('jitsugi')
+  })
+  it('つまずいている単元と、週ごとの正答率を求める', () => {
+    let d = emptyData()
+    const l = lessons[0]
+    for (const id of l.checkQuestionIds) d = recordAnswer(d, id, false, T)
+    expect(weakLessons(d).map((w) => w.lesson.id)).toEqual([l.id])
+    expect(weeklyAccuracy(d, T).at(-1)).toMatchObject({ answered: l.checkQuestionIds.length, rate: 0 })
+    expect(weeklyAccuracy(d, T)[0].rate).toBeNull()
+  })
+  it('公式の練習問題が存在し、同じ分野になっている', () => {
+    for (const f of formulas) for (const id of f.questionIds) expect(findQuestion(id)?.fieldId, `${f.id} ${id}`).toBe(f.fieldId)
   })
 })

@@ -16,7 +16,7 @@ const menus: Record<Track, { title: string; detail: string; Icon: typeof Star; p
     { title: '選択問題', detail: '3つから1つを選ぶ', Icon: ClipboardList, params: { track: 'gakka', format: 'choice', limit: 10, title: '選択問題' } },
   ],
   jitsugi: [
-    { title: '計算問題', detail: '数値を入力して答える', Icon: Calculator, params: { track: 'jitsugi', kind: 'calc' } },
+    { title: '計算問題', detail: '公式を使って計算する', Icon: Calculator, params: { track: 'jitsugi', kind: 'calc' } },
     { title: '資料読み取り', detail: '表や資料から答えを導く', Icon: FileSearch, params: { track: 'jitsugi', kind: 'document' } },
     { title: '実践形式', detail: '事例にそって判断する', Icon: NotebookPen, params: { track: 'jitsugi', kind: 'case' } },
   ],
@@ -83,8 +83,8 @@ export function PracticeScreen() {
 
       <Section title="試験対策">
         <div className="card list">
-          <Row icon={<IconTile Icon={ChartNoAxesColumn} />} title="模擬試験" detail="試験形式と合格基準を確認" to="/practice/mock" />
-          <Row icon={<IconTile Icon={Sigma} />} title="重要公式一覧" detail="公式の意味と使い方" />
+          <Row icon={<IconTile Icon={ChartNoAxesColumn} />} title="模擬試験" detail="本番と同じ問題数・制限時間" to="/practice/mock" />
+          <Row icon={<IconTile Icon={Sigma} />} title="重要公式一覧" detail="公式の意味と使い方" to="/practice/formulas" />
         </div>
       </Section>
     </main>

@@ -1,0 +1,25 @@
+import type { Formula } from '../types/content'
+
+/** 重要公式。制度の値は {{key}} で参照する。 */
+export const formulaSource: Formula[] = [
+  { id: 'disposable', fieldId: 'life', name: '可処分所得', formula: '年収 −（所得税・住民税 + 社会保険料）', use: '自由に使えるお金の額を求めます。生命保険料や住宅ローンは差し引きません。', steps: ['年収600万円、税金50万円、社会保険料90万円', '600 −（50 + 90）= 460万円'], questionIds: ['j-life-4'] },
+  { id: 'net-assets', fieldId: 'life', name: '純資産（バランスシート）', formula: '資産合計 − 負債合計', use: '家計の健全さを調べます。資産は、買ったときの価格ではなく時価で計算します。', steps: ['資産4,000万円、住宅ローン2,500万円', '4,000 − 2,500 = 1,500万円'], questionIds: ['j-life-1'] },
+  { id: 'future-cost', fieldId: 'life', name: '将来の金額（キャッシュフロー表）', formula: '現在の金額 ×（1 + 変動率）の年数乗', use: '物価や給料の変化を見込んだ、将来の金額を求めます。', steps: ['生活費300万円、変動率2%、2年後', '300 × 1.02 × 1.02 = 312.12万円'], questionIds: ['j-life-5', 'j-life-8'] },
+  { id: 'coefficients', fieldId: 'life', name: '6つの係数', formula: '知っている金額 × 係数 = 求めたい金額', use: '「何が分かっていて、何を求めるか」で係数を選びます。', steps: ['今ある元本 → 将来の額：終価係数', '将来の額 → 今必要な元本：現価係数', '毎年の積立額 → 将来の合計：年金終価係数', '将来の目標額 → 毎年の積立額：減債基金係数', '毎年の受取額 → 今必要な元本：年金現価係数', '今ある元本 → 毎年の受取額：資本回収係数'], questionIds: ['j-life-2', 'j-life-7', 'j-life-9'] },
+  { id: 'coverage-need', fieldId: 'risk', name: '必要保障額', formula: '遺族の支出総額 −（収入総額 + 貯蓄など）', use: '死亡保険でいくら備えればよいかを求めます。子どもの成長とともに少なくなります。', steps: ['支出7,000万円、遺族年金など5,000万円、貯蓄400万円', '7,000 −（5,000 + 400）= 1,600万円'], questionIds: ['j-risk-7'] },
+  { id: 'bond-yield', fieldId: 'asset', name: '債券の最終利回り（単利）', formula: '｛表面利率 +（額面100円 − 購入価格）÷ 残存年数｝÷ 購入価格 × 100', use: '満期まで持ったときの、1年あたりの収益の割合を求めます。', steps: ['表面利率2.0%、購入価格96円、残存4年', '1年あたりの差益：（100 − 96）÷ 4 = 1円', '（2.0 + 1）÷ 96 × 100 = 3.125%'], questionIds: ['j-asset-3'] },
+  { id: 'per', fieldId: 'asset', name: 'PER（株価収益率）', formula: '株価 ÷ 1株あたり純利益', use: '利益から見て、株価が割安かを判断します。低いほど割安です。', steps: ['株価2,000円、1株あたり純利益125円', '2,000 ÷ 125 = 16倍'], questionIds: ['j-asset-1'] },
+  { id: 'pbr', fieldId: 'asset', name: 'PBR（株価純資産倍率）', formula: '株価 ÷ 1株あたり純資産', use: '資産から見て、株価が割安かを判断します。低いほど割安です。', steps: ['株価2,000円、1株あたり純資産1,600円', '2,000 ÷ 1,600 = 1.25倍'], questionIds: ['j-asset-6'] },
+  { id: 'dividend', fieldId: 'asset', name: '配当利回り', formula: '1株あたり年間配当金 ÷ 株価 × 100', use: '投資した額に対して、1年間でどれだけ配当を受け取れるかを求めます。', steps: ['年間配当金50円、株価2,000円', '50 ÷ 2,000 × 100 = 2.5%'], questionIds: ['j-asset-2'] },
+  { id: 'portfolio', fieldId: 'asset', name: 'ポートフォリオの期待収益率', formula: '（各資産の期待収益率 × 構成比）の合計', use: '複数の資産に分けて投資したときの、全体の期待収益率を求めます。', steps: ['債券1%を50%、株式5%を50%', '1 × 50% + 5 × 50% = 3%'], questionIds: ['j-asset-4'] },
+  { id: 'retirement', fieldId: 'tax', name: '退職所得', formula: '（退職金 − 退職所得控除額）× 1/2', use: '控除額は、勤続20年までは1年につき{{retire.short}}、20年を超えた分は1年につき{{retire.long}}です。', steps: ['勤続30年の控除額：{{retire.years30}}', '退職金から控除額を引き、2分の1にする'], questionIds: ['j-tax-3'] },
+  { id: 'one-time', fieldId: 'tax', name: '一時所得', formula: '収入 − 支出 − 特別控除（最高{{onetime.special}}）', use: '満期保険金などの所得です。ほかの所得と合計するときは、さらに2分の1にします。', steps: ['受け取った額から、払った保険料を引く', '特別控除の最高{{onetime.special}}を引く', '総所得金額に加えるのは、その2分の1'], questionIds: ['j-tax-4'] },
+  { id: 'medical', fieldId: 'tax', name: '医療費控除', formula: '支払った医療費 − 保険金などの補填 − {{medical.floor}}', use: '総所得金額等が200万円未満の人は、{{medical.floor}}の代わりに総所得金額等の5%を引きます。', steps: ['医療費から、保険で補填された額を引く', '{{medical.floor}}を引いた残りが控除額'], questionIds: ['j-tax-1'] },
+  { id: 'coverage', fieldId: 'estate', name: '建築面積の上限（建蔽率）', formula: '敷地面積 × 建蔽率', use: '真上から見た建物の広さの上限を求めます。', steps: ['敷地180㎡、建蔽率50%', '180 × 50% = 90㎡'], questionIds: ['j-estate-1'] },
+  { id: 'floor-area', fieldId: 'estate', name: '延べ面積の上限（容積率）', formula: '敷地面積 × 容積率（2つのうち小さいほう）', use: '前面道路の幅が12m未満なら、指定容積率と「道路の幅 × 法定乗数」を比べます。', steps: ['敷地100㎡、指定200%、幅4m、法定乗数4/10', '4 × 4/10 = 160%（指定より小さい）', '100 × 160% = 160㎡'], questionIds: ['j-estate-2', 'j-estate-7'] },
+  { id: 'transfer', fieldId: 'estate', name: '譲渡所得', formula: '売った価格 −（取得費 + 譲渡費用）− 特別控除', use: '不動産を売った利益を求めます。取得費が分からないときは、売った価格の5%とみなせます。', steps: ['売った価格から、取得費と譲渡費用を引く', '自宅なら、最高{{home.deduct}}の特別控除を引ける'], questionIds: ['j-estate-3'] },
+  { id: 'noi', fieldId: 'estate', name: '純利回り（NOI利回り）', formula: '（年間収入 − 諸経費）÷ 投資額 × 100', use: '経費も含めた、実際の採算を判断します。経費を引かないものが表面利回りです。', steps: ['収入240万円、経費60万円、投資額4,000万円', '（240 − 60）÷ 4,000 × 100 = 4.5%'], questionIds: ['j-estate-4'] },
+  { id: 'inheritance-base', fieldId: 'inherit', name: '相続税の基礎控除額', formula: '{{inheritance.base}} + {{inheritance.perHeir}} × 法定相続人の数', use: '財産の合計がこの額以下なら、相続税はかかりません。放棄した人も人数に含めます。', steps: ['配偶者と子2人なら、法定相続人は3人', '基礎控除額：{{inheritance.deduction3}}'], questionIds: ['j-inherit-1', 'j-inherit-3'] },
+  { id: 'insurance-exempt', fieldId: 'inherit', name: '死亡保険金の非課税限度額', formula: '{{inheritance.insurance}} × 法定相続人の数', use: '相続人が受け取った死亡保険金のうち、相続税がかからない額です。', steps: ['法定相続人が3人の場合', '非課税限度額：{{inheritance.insurance3}}'], questionIds: ['j-inherit-5'] },
+  { id: 'gift', fieldId: 'inherit', name: '贈与税の課税価格（暦年課税）', formula: '1年間にもらった合計額 − {{gift.basic}}', use: 'もらった人ごとに計算します。何人からもらっても、控除は1年に1回です。', steps: ['もらった財産を、贈与者に関係なく合計する', '{{gift.basic}}を引いた残りに税率をかける'], questionIds: ['j-inherit-4'] },
+]

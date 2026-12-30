@@ -45,6 +45,12 @@ export function correctText(q: Question): string {
   }
 }
 
+export function answerText(q: Question, answer: Answer): string {
+  if (q.format === 'truefalse') return answer ? '○ 正しい' : '× 誤り'
+  if (q.format === 'choice') return q.choices[Number(answer)]?.text ?? ''
+  return `${answer}${q.unit}`
+}
+
 export const jitsugiKindName: Record<JitsugiKind, string> = {
   calc: '計算問題',
   document: '資料読み取り',
