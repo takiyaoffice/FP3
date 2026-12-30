@@ -11,6 +11,10 @@ npm test         # コンテンツの整合性とロジックのテスト
 npm run build    # dist/ に出力（静的ホスティングにそのまま置ける）
 ```
 
+## 公開
+
+`main` にプッシュすると、テストに合格した場合だけ GitHub Pages（https://takiyaoffice.github.io/FP3/ ）に自動で公開される（`.github/workflows/deploy.yml`）。
+
 ## 構成
 
 | 場所 | 役割 |
